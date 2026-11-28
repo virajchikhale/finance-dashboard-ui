@@ -5,8 +5,9 @@ import { navigate } from './router';
 import {
   monthLabel, presetMonths, periodTotals, monthlySeries, categoryBreakdown, unclassifiedShare,
   spendingByAccount, transferSummary, recurringSpending, thisMonth, accountBalances, friendBalances,
-  netWorth, looksLikeCredit, isSpending,
+  netWorth, looksLikeCredit, isSpending, runningBalances,
 } from './utils/insights';
+import { PrivacyContext } from './privacy';
 import { useSheetData } from './hooks/useSheetData';
 
 import Header from './components/layout/Header';
@@ -41,6 +42,9 @@ export default function App() {
 
   const handleDisconnect = () => { clearSheetUrl(); setSettingsOpen(false); setSheetUrl(''); };
 
+  const [hideAmounts, setHideAmounts] = useState(() => store.get('hideAmounts') === '1');
+  const toggleHide = () => setHideAmounts(h => { store.set('hideAmounts', h ? '0' : '1'); return !h; });
+
   // The short tour of the dashboard: offered once after the first connection, and from Settings
   const [tourOpen, setTourOpen] = useState(() => store.get(TOUR_KEY) === 'pending');
   const closeTour = () => { setTourOpen(false); store.set(TOUR_KEY, 'done'); };
@@ -51,6 +55,8 @@ export default function App() {
   const allMonths = useMemo(() => [...new Set(rawRecords.map(r => r.MonthKey).filter(Boolean))].sort(), [rawRecords]);
   const allBanks = useMemo(() => [...new Set(rawRecords.flatMap(r => [r['Account Name'], r['To Account']]).filter(Boolean))].sort(), [rawRecords]);
   const allCategories = useMemo(() => [...new Set(rawRecords.map(r => r.Category))].sort(), [rawRecords]);
+  // '' stands for rows with no person, shown as "No person" in the filter
+  const allPeople = useMemo(() => [...new Set(rawRecords.map(r => r.Name))].sort((a, b) => a.localeCompare(b)), [rawRecords]);
   const creditAccounts = useMemo(() => creditSetting ?? allBanks.filter(looksLikeCredit), [creditSetting, allBanks]);
 
   // ── filter state ────────────────────────────────────────────────────────────
@@ -61,6 +67,7 @@ export default function App() {
   const [selTypes, setSelTypes] = useState([...TX_TYPES]);
   const [selAccounts, setSelAccounts] = useState([]);
   const [selCategories, setSelCategories] = useState([]);
+  const [selPeople, setSelPeople] = useState([]);
   const [search, setSearch] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -68,11 +75,25 @@ export default function App() {
   useEffect(() => { setSelMonths([...allMonths]); }, [allMonths]);
   useEffect(() => { setSelAccounts([...allBanks]); }, [allBanks]);
   useEffect(() => { setSelCategories([...allCategories]); }, [allCategories]);
+  useEffect(() => { setSelPeople([...allPeople]); }, [allPeople]);
 
   const resetAll = useCallback(() => {
     setSelMonths([...allMonths]); setSelTypes([...TX_TYPES]); setSelAccounts([...allBanks]);
-    setSelCategories([...allCategories]); setSearch(''); setDateFrom(''); setDateTo(''); setActivePreset('all');
-  }, [allMonths, allBanks, allCategories]);
+    setSelCategories([...allCategories]); setSelPeople([...allPeople]);
+    setSearch(''); setDateFrom(''); setDateTo(''); setActivePreset('all');
+  }, [allMonths, allBanks, allCategories, allPeople]);
+
+  // Clicking a category, account, person or month narrows the filters to just that value
+  const drill = useCallback((field, value, { openTransactions = true } = {}) => {
+    if (field === 'category') setSelCategories([value]);
+    else if (field === 'account') setSelAccounts([value]);
+    else if (field === 'person') setSelPeople([value]);
+    else if (field === 'month') { setSelMonths([value]); setActivePreset(null); }
+    if (openTransactions) { setActiveTab('transactions'); window.scrollTo?.(0, 0); }
+  }, []);
+  // Overview shows "Uncategorised" for an empty category and folds the tail into "N more categories"
+  const categoryKey = useCallback((name) => (allCategories.includes(name) ? name
+    : name === 'Uncategorised' && allCategories.includes('') ? '' : null), [allCategories]);
 
   const applyPreset = (preset) => {
     setActivePreset(preset);
@@ -90,12 +111,13 @@ export default function App() {
       if (!selAccounts.includes(r['Account Name']) && !(r['To Account'] && selAccounts.includes(r['To Account']))
         && !(r['Account Name'] === '' && selAccounts.length === allBanks.length)) return false;
       if (!selCategories.includes(r.Category)) return false;
+      if (!selPeople.includes(r.Name)) return false;
       if (dateFrom && r.DateISO < dateFrom) return false;
       if (dateTo && r.DateISO > dateTo) return false;
       if (q && ![r.Description, r.Name, r.Category].some(v => v.toLowerCase().includes(q))) return false;
       return true;
     });
-  }, [rawRecords, selMonths, selTypes, selAccounts, allBanks.length, selCategories, search, dateFrom, dateTo]);
+  }, [rawRecords, selMonths, selTypes, selAccounts, allBanks.length, selCategories, selPeople, search, dateFrom, dateTo]);
 
   // ── derived figures ─────────────────────────────────────────────────────────
   const today = useMemo(() => lastUpdated || new Date(), [lastUpdated]); // "today" = when the data was last loaded
@@ -104,6 +126,10 @@ export default function App() {
   const worth = useMemo(() => netWorth(accountBalances(rawRecords), creditAccounts, friendsNet), [rawRecords, creditAccounts, friendsNet]);
   const fixedMonthly = useMemo(() => rawInstalments.reduce((s, i) => s + i.monthly, 0), [rawInstalments]);
   const month = useMemo(() => thisMonth(rawRecords, today, monthlyBudget, fixedMonthly), [rawRecords, today, monthlyBudget, fixedMonthly]);
+
+  // With one account picked, show its balance after each row (computed from every row, not just filtered ones)
+  const balanceAccount = selAccounts.length === 1 && allBanks.length > 1 ? selAccounts[0] : null;
+  const balances = useMemo(() => (balanceAccount ? runningBalances(rawRecords, balanceAccount) : null), [rawRecords, balanceAccount]);
 
   const shownMonths = useMemo(() => allMonths.filter(m => selMonths.includes(m)), [allMonths, selMonths]);
   const overview = useMemo(() => ({
@@ -127,7 +153,7 @@ export default function App() {
   const hasData = rawRecords.length > 0;
 
   return (
-    <>
+    <PrivacyContext.Provider value={hideAmounts}>
       <Header
         tabs={['overview', 'transactions', 'friends']}
         activeTab={activeTab} setActiveTab={setActiveTab}
@@ -135,6 +161,7 @@ export default function App() {
         lastUpdated={lastUpdated} loading={loading}
         onRefresh={() => fetchData(sheetUrl)}
         onOpenSettings={() => setSettingsOpen(true)}
+        hideAmounts={hideAmounts} onToggleHide={toggleHide}
       />
 
       <SettingsModal
@@ -161,11 +188,12 @@ export default function App() {
         {hasData && (
           <>
             <FilterPanel
-              open={filtersOpen}
+              open={filtersOpen} onClose={() => setFiltersOpen(false)}
               allMonths={allMonths} selMonths={selMonths} setSelMonths={setSelMonths}
               selTypes={selTypes} setSelTypes={setSelTypes}
               allBanks={allBanks} selAccounts={selAccounts} setSelAccounts={setSelAccounts}
               allCategories={allCategories} selCategories={selCategories} setSelCategories={setSelCategories}
+              allPeople={allPeople} selPeople={selPeople} setSelPeople={setSelPeople}
               dateFrom={dateFrom} setDateFrom={setDateFrom} dateTo={dateTo} setDateTo={setDateTo}
               search={search} setSearch={setSearch} filteredCount={filtered.length}
               activePreset={activePreset} onPresetChange={applyPreset} onResetAll={resetAll}
@@ -173,13 +201,21 @@ export default function App() {
 
             {activeTab === 'overview' && (
               <OverviewTab today={today} month={month} worth={worth} periodLabel={periodLabel}
-                instalments={rawInstalments} {...overview} />
+                instalments={rawInstalments} {...overview} onDrill={drill} categoryKey={categoryKey} />
             )}
-            {activeTab === 'transactions' && <TransactionsTab filtered={filtered} />}
-            {activeTab === 'friends' && <FriendsTab friends={friends} rows={filtered} />}
+            {activeTab === 'transactions' && (
+              <TransactionsTab filtered={filtered} balances={balances} balanceAccount={balanceAccount}
+                onDrill={(field, value) => drill(field, value, { openTransactions: false })} />
+            )}
+            {activeTab === 'friends' && (
+              <FriendsTab friends={friends} rows={filtered}
+                person={selPeople.length === 1 && selPeople[0] ? selPeople[0] : null}
+                onPickPerson={(name) => setSelPeople(name ? [name] : [...allPeople])}
+                onViewAll={() => setActiveTab('transactions')} />
+            )}
           </>
         )}
       </main>
-    </>
+    </PrivacyContext.Provider>
   );
 }
