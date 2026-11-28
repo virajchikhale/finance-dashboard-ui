@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import Icon from './Icon';
+import { Link } from '../router';
 
-const SettingsModal = ({ isOpen, onClose, monthlyBudget, onSaveBudget, accounts, creditAccounts, onSaveCredit, onDisconnect }) => {
+const SettingsModal = ({ isOpen, onClose, monthlyBudget, onSaveBudget, accounts, creditAccounts, onSaveCredit, onDisconnect, onShowTour }) => {
   const [budget, setBudget] = useState(monthlyBudget);
   const [credit, setCredit] = useState(creditAccounts);
 
@@ -47,6 +48,15 @@ const SettingsModal = ({ isOpen, onClose, monthlyBudget, onSaveBudget, accounts,
                 <input type="checkbox" checked={credit.includes(name)} onChange={() => toggle(name)} /> {name}
               </label>
             ))}
+          </div>
+        </div>
+
+        <div className="modal-section">
+          <span className="field-label">Help</span>
+          <span className="hint">A one-minute walk through the dashboard, or the setup steps again.</span>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className="btn" onClick={onShowTour}>Show the tour</button>
+            <Link className="btn" to="/setup">Setup guide</Link>
           </div>
         </div>
 

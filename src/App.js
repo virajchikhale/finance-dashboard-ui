@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import { obfuscate, deobfuscate, isValidScriptUrl, TX_TYPES } from './utils/helpers';
+import { TX_TYPES } from './utils/helpers';
+import { store, loadSheetUrl, clearSheetUrl, TOUR_KEY } from './utils/storage';
+import { navigate } from './router';
 import {
   monthLabel, presetMonths, periodTotals, monthlySeries, categoryBreakdown, unclassifiedShare,
   spendingByAccount, transferSummary, recurringSpending, thisMonth, accountBalances, friendBalances,
@@ -9,7 +11,7 @@ import { useSheetData } from './hooks/useSheetData';
 
 import Header from './components/layout/Header';
 import FilterPanel from './components/layout/FilterPanel';
-import SetupUrl from './components/SetupUrl';
+import DashboardTour from './components/DashboardTour';
 import SettingsModal from './components/SettingsModal';
 import OverviewTab from './components/tabs/OverviewTab';
 import TransactionsTab from './components/tabs/TransactionsTab';
@@ -17,24 +19,15 @@ import FriendsTab from './components/tabs/FriendsTab';
 
 const PRESET_LABELS = { thisMonth: 'This month', last3: 'Last 3 months', last6: 'Last 6 months', thisYear: 'This year', all: 'All time' };
 
-// localStorage can throw (private mode, blocked storage); the app must still work
-const store = {
-  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* not persisted */ } },
-  remove: (k) => { try { localStorage.removeItem(k); } catch { /* ignore */ } },
-};
 const isWide = () => typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(min-width: 641px)').matches;
 
 export default function App() {
-  const [sheetUrl, setSheetUrl] = useState(() => {
-    const stored = store.get('sheetUrl');
-    if (!stored) return '';
-    const decoded = deobfuscate(stored);
-    return isValidScriptUrl(decoded) ? decoded : stored; // fallback for migration
-  });
+  const [sheetUrl, setSheetUrl] = useState(loadSheetUrl);
   const { rawRecords, rawInstalments, loading, error, lastUpdated, fetchData } = useSheetData();
 
   useEffect(() => { if (sheetUrl) fetchData(sheetUrl); }, [sheetUrl, fetchData]);
+  // Not connected yet: the guided setup collects the link
+  useEffect(() => { if (!sheetUrl) navigate('/setup', { replace: true }); }, [sheetUrl]);
 
   // ── settings ────────────────────────────────────────────────────────────────
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -46,8 +39,11 @@ export default function App() {
     try { const v = JSON.parse(store.get('creditAccounts')); return Array.isArray(v) ? v : null; } catch { return null; }
   });
 
-  const handleSaveUrl = (url) => { store.set('sheetUrl', obfuscate(url)); setSheetUrl(url); };
-  const handleDisconnect = () => { store.remove('sheetUrl'); setSettingsOpen(false); setSheetUrl(''); };
+  const handleDisconnect = () => { clearSheetUrl(); setSettingsOpen(false); setSheetUrl(''); };
+
+  // The short tour of the dashboard: offered once after the first connection, and from Settings
+  const [tourOpen, setTourOpen] = useState(() => store.get(TOUR_KEY) === 'pending');
+  const closeTour = () => { setTourOpen(false); store.set(TOUR_KEY, 'done'); };
   const handleSaveBudget = (v) => { setMonthlyBudget(v); store.set('monthlyBudget', String(v)); };
   const handleSaveCredit = (list) => { setCreditSetting(list); store.set('creditAccounts', JSON.stringify(list)); };
 
@@ -126,7 +122,7 @@ export default function App() {
     : shownMonths.length ? `${monthLabel(shownMonths[0])} – ${monthLabel(shownMonths[shownMonths.length - 1])}` : 'No months selected';
 
   // ── render ──────────────────────────────────────────────────────────────────
-  if (!sheetUrl) return <SetupUrl onSave={handleSaveUrl} />;
+  if (!sheetUrl) return null;
 
   const hasData = rawRecords.length > 0;
 
@@ -146,7 +142,10 @@ export default function App() {
         monthlyBudget={monthlyBudget} onSaveBudget={handleSaveBudget}
         accounts={allBanks} creditAccounts={creditAccounts} onSaveCredit={handleSaveCredit}
         onDisconnect={handleDisconnect}
+        onShowTour={() => { setSettingsOpen(false); setActiveTab('overview'); setTourOpen(true); }}
       />
+
+      {tourOpen && hasData && <DashboardTour onClose={closeTour} />}
 
       <main className="page">
         {loading && !hasData && <p className="state">Loading your sheet…</p>}

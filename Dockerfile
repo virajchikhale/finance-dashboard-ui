@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY public ./public
+COPY apps-script ./apps-script
+COPY scripts ./scripts
 COPY src ./src
 ENV CI=false GENERATE_SOURCEMAP=false INLINE_RUNTIME_CHUNK=false
 RUN npm run build

@@ -32,3 +32,4 @@ yarn-error.log*
 # Local scratch files: real sheet exports and ad-hoc scripts stay off git
 /test.json
 /test.py
+/public/apps-script/

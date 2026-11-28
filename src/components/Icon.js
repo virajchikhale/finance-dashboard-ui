@@ -11,6 +11,9 @@ const PATHS = {
   download: 'M12 3v12m0 0 5-5m-5 5-5-5M5 21h14',
   arrow: 'M5 12h14m-6-6 6 6-6 6',
   mark: 'M4 19V9m6 10V5m6 14v-7',
+  check: 'm5 12 5 5 9-10',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  file: 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Zm0 0v5h5',
 };
 
 const Icon = ({ name, className = 'icon', title }) => (

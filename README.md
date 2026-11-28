@@ -20,7 +20,7 @@ About 20 minutes. Steps 1–3 are all you need; step 4 is optional.
 |---|---|---|---|
 | 1. Sheet | Create an empty spreadsheet (the script adds the tabs) | 1 min | [docs/sheet.md](docs/sheet.md) |
 | 2. Apps Script | Paste three files, run `setup` (tabs and keys), deploy as a web app | 5 min | [docs/apps-script.md](docs/apps-script.md) |
-| 3. Dashboard | Run it (Docker, Node or any static host) and paste `<web app URL>?key=<READ_KEY>` | 5 min | [docs/dashboard.md](docs/dashboard.md) |
+| 3. Dashboard | Run it (Docker, Node or any static host), open `/setup` and paste the Dashboard link | 5 min | [docs/dashboard.md](docs/dashboard.md) |
 | 4. Shortcut *(optional)* | Fill in your URL and `WRITE_KEY`, sign on a Mac, AirDrop to the iPhone | 5 min | [docs/shortcut.md](docs/shortcut.md) |
 
 The shortest path, if you have Docker:
@@ -31,7 +31,7 @@ The shortest path, if you have Docker:
 #    + Connection.html. Run `setup`: creates the tabs and keys
 #    Deploy → New deployment → Web app (Execute as: Me, Access: Anyone) → Finance → Connection details → paste the URL
 # 3.
-docker compose up -d --build     # open http://localhost:8080, paste the Dashboard link from Connection details
+docker compose up -d --build     # open http://localhost:8080/setup: the guided setup walks you through steps 1 and 2 as well
 ```
 
 ## Documentation
@@ -50,11 +50,10 @@ docker compose up -d --build     # open http://localhost:8080, paste the Dashboa
 ## Repository
 
 ```
-site/          landing page, published to GitHub Pages by .github/workflows/pages.yml
 apps-script/   Code.gs (the API and setup), Connection.html (the connection dialog), appsscript.json (manifest: this sheet only, web app settings)
 shortcut/      add-expense.plist (the Shortcut, key-less) and make_shortcut.py (fills in URL + key)
 docs/          the guides above and templates/ (CSV tabs to import)
-src/           the React dashboard (calculations in src/utils/insights.js)
+src/           the React app: landing page (/), guided setup (/setup), dashboard (/app); calculations in src/utils/insights.js
 Dockerfile, docker-compose.yml, nginx.conf, security-headers.inc   container and page security headers
 ```
 
