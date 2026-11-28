@@ -18,21 +18,20 @@ About 20 minutes. Steps 1–3 are all you need; step 4 is optional.
 
 | Step | What you do | Time | Guide |
 |---|---|---|---|
-| 1. Sheet | Create a spreadsheet and import the three template tabs | 5 min | [docs/sheet.md](docs/sheet.md) |
-| 2. Apps Script | Paste two files, set `READ_KEY` and `WRITE_KEY`, deploy as a web app | 7 min | [docs/apps-script.md](docs/apps-script.md) |
+| 1. Sheet | Create an empty spreadsheet (the script adds the tabs) | 1 min | [docs/sheet.md](docs/sheet.md) |
+| 2. Apps Script | Paste three files, run `setup` (tabs and keys), deploy as a web app | 5 min | [docs/apps-script.md](docs/apps-script.md) |
 | 3. Dashboard | Run it (Docker, Node or any static host) and paste `<web app URL>?key=<READ_KEY>` | 5 min | [docs/dashboard.md](docs/dashboard.md) |
 | 4. Shortcut *(optional)* | Fill in your URL and `WRITE_KEY`, sign on a Mac, AirDrop to the iPhone | 5 min | [docs/shortcut.md](docs/shortcut.md) |
 
 The shortest path, if you have Docker:
 
 ```bash
-# 1. sheets.new → File → Import → docs/templates/Records.csv, Dropdowns.csv, Instalments.csv
+# 1. sheets.new
 # 2. Extensions → Apps Script → paste apps-script/Code.gs and apps-script/appsscript.json
-openssl rand -hex 24   # READ_KEY  → Project Settings → Script properties
-openssl rand -hex 24   # WRITE_KEY → Project Settings → Script properties
-#    Deploy → New deployment → Web app (Execute as: Me, Access: Anyone) → copy the URL
+#    + Connection.html. Run `setup`: creates the tabs and keys
+#    Deploy → New deployment → Web app (Execute as: Me, Access: Anyone) → Finance → Connection details → paste the URL
 # 3.
-docker compose up -d --build     # open http://localhost:8080, paste <URL>?key=<READ_KEY>
+docker compose up -d --build     # open http://localhost:8080, paste the Dashboard link from Connection details
 ```
 
 ## Documentation
@@ -51,7 +50,8 @@ docker compose up -d --build     # open http://localhost:8080, paste <URL>?key=<
 ## Repository
 
 ```
-apps-script/   Code.gs (the API) and appsscript.json (manifest: this sheet only, web app settings)
+site/          landing page, published to GitHub Pages by .github/workflows/pages.yml
+apps-script/   Code.gs (the API and setup), Connection.html (the connection dialog), appsscript.json (manifest: this sheet only, web app settings)
 shortcut/      add-expense.plist (the Shortcut, key-less) and make_shortcut.py (fills in URL + key)
 docs/          the guides above and templates/ (CSV tabs to import)
 src/           the React dashboard (calculations in src/utils/insights.js)

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      * { box-sizing: border-box; }
+      body { font: 13px/1.45 -apple-system, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 4px 18px 18px; color: #1f2937; }
+      p { margin: 0 0 12px; }
+      .muted { color: #6b7280; font-size: 12px; }
+      .field { margin-bottom: 12px; }
+      .label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; margin-bottom: 4px; }
+      .label span { font-weight: 400; text-transform: none; letter-spacing: 0; }
+      .row { display: flex; gap: 6px; }
+      input { flex: 1; min-width: 0; font: 11.5px ui-monospace, 'Roboto Mono', Consolas, monospace; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb; color: #111827; }
+      input:not([readonly]) { background: #fff; }
+      .primary input { border-color: #2563eb; background: #eff6ff; }
+      button { font: 600 12px -apple-system, 'Segoe UI', Roboto, sans-serif; padding: 8px 12px; border: 0; border-radius: 6px; background: #111827; color: #fff; cursor: pointer; white-space: nowrap; }
+      button:disabled { opacity: .5; cursor: default; }
+      button.done { background: #059669; }
+      .note { padding: 9px 11px; border-radius: 6px; font-size: 12px; margin-bottom: 14px; }
+      .warn { background: #fef3c7; border-left: 3px solid #f59e0b; }
+      .bad { background: #fee2e2; border-left: 3px solid #dc2626; }
+      .error { color: #b91c1c; font-size: 12px; margin-top: 4px; min-height: 16px; }
+      ol { padding-left: 18px; margin: 4px 0 12px; }
+      hr { border: 0; border-top: 1px solid #e5e7eb; margin: 14px 0; }
+      a { color: #2563eb; }
+    </style>
+  </head>
+  <body>
+    <? if (!d.keysOk) { ?>
+      <div class="note bad">The keys are missing or invalid. Close this and run <b>Finance → Set up / repair sheet</b>.</div>
+    <? } ?>
+
+    <? if (!d.url) { ?>
+      <div class="note warn">
+        <b>One step left: deploy the script.</b>
+        <ol>
+          <li><b>Extensions → Apps Script → Deploy → New deployment</b></li>
+          <li>Type <b>Web app</b>, Execute as <b>Me</b>, Who has access <b>Anyone</b> → <b>Deploy</b></li>
+          <li>Copy the Web app URL and paste it here:</li>
+        </ol>
+        <div class="row">
+          <input id="newUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+          <button id="save" onclick="saveUrl()">Save</button>
+        </div>
+        <div class="error" id="saveError"></div>
+      </div>
+    <? } else { ?>
+      <p>Paste the <b>Dashboard link</b> into the dashboard. That is all it needs.</p>
+      <div class="field primary">
+        <div class="label">Dashboard link <span>URL + READ_KEY</span></div>
+        <div class="row">
+          <input id="dashboard" readonly value="<?= d.dashboardLink ?>">
+          <button onclick="copy('dashboard', this)">Copy</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label">Web app URL <span>for the Shortcut</span></div>
+        <div class="row">
+          <input id="url" readonly value="<?= d.url ?>">
+          <button onclick="copy('url', this)">Copy</button>
+        </div>
+      </div>
+    <? } ?>
+
+    <div class="field">
+      <div class="label">WRITE_KEY <span>for the Shortcut: adds rows, cannot read them</span></div>
+      <div class="row">
+        <input id="writeKey" readonly value="<?= d.writeKey ?>">
+        <button onclick="copy('writeKey', this)">Copy</button>
+      </div>
+    </div>
+    <div class="field">
+      <div class="label">READ_KEY <span>already in the Dashboard link</span></div>
+      <div class="row">
+        <input id="readKey" readonly value="<?= d.readKey ?>">
+        <button onclick="copy('readKey', this)">Copy</button>
+      </div>
+    </div>
+
+    <? if (d.url) { ?>
+      <p class="muted">Check it works: <a href="<?= d.dashboardLink ?>" target="_blank" rel="noopener noreferrer">open the dashboard data</a> and
+        <a href="<?= d.testLink ?>" target="_blank" rel="noopener noreferrer">the Shortcut lists</a>. Both should show JSON.</p>
+    <? } ?>
+
+    <hr>
+    <p class="muted">Treat these like passwords. They are shown only here, never written into the sheet, so sharing the
+      spreadsheet with someone as a viewer does not share them. If one leaks, use <b>Finance → New keys</b>.</p>
+
+    <script>
+      function copy(id, btn) {
+        var el = document.getElementById(id);
+        var done = function () {
+          var text = btn.textContent;
+          btn.textContent = 'Copied';
+          btn.className = 'done';
+          setTimeout(function () { btn.textContent = text; btn.className = ''; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(el.value).then(done, function () { legacyCopy(el); done(); });
+        } else {
+          legacyCopy(el);
+          done();
+        }
+      }
+
+      // The dialog runs in a sandboxed frame where the Clipboard API can be refused
+      function legacyCopy(el) {
+        el.select();
+        el.setSelectionRange(0, 99999);
+        try { document.execCommand('copy'); } catch (e) {}
+      }
+
+      function saveUrl() {
+        var btn = document.getElementById('save');
+        var err = document.getElementById('saveError');
+        btn.disabled = true;
+        err.textContent = '';
+        google.script.run
+          .withSuccessHandler(function () { google.script.run.showConnectionDetails(); }) // reopen with the links filled in
+          .withFailureHandler(function (e) { btn.disabled = false; err.textContent = e.message || String(e); })
+          .saveWebAppUrl(document.getElementById('newUrl').value);
+      }
+    </script>
+  </body>
+</html>

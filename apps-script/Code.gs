@@ -306,6 +306,243 @@ function validateEntry_(p, lists) {
   };
 }
 
+// ── one-click setup ──────────────────────────────────────────────────────────
+// Run `setup` once from the editor (or Finance → Set up from the sheet menu). It:
+//   - creates any missing Records / Dropdowns / Instalments tab, with headers and example rows
+//   - creates READ_KEY and WRITE_KEY if they are not set yet (existing keys are kept)
+//   - writes a Setup tab with the web app URL and the steps (never the keys)
+//   - opens the Connection details dialog (Connection.html): URL, keys and Dashboard link with Copy buttons
+// Safe to run again: it never touches a tab that already exists, apart from Setup.
+
+const SETUP_SHEET = 'Setup';
+const SETUP_URL_CELL = 'B4';
+
+// Example rows, the same as docs/templates/*.csv. Instalments use formulas off the yearly amount.
+const TEMPLATES = {
+  Records: [
+    [COLUMNS.date, COLUMNS.description, COLUMNS.name, COLUMNS.amount, COLUMNS.transactionType,
+      COLUMNS.category, COLUMNS.accountName, COLUMNS.toAccount, COLUMNS.id, COLUMNS.enteredAt],
+    ['2026-11-01', 'Opening balance', '', 25000, 'Credit', OPENING_CATEGORY, 'Bank', '', '', ''],
+    ['2026-11-01', 'Opening balance', '', 2000, 'Credit', OPENING_CATEGORY, 'Cash', '', '', ''],
+    ['2026-11-01', 'Card bill outstanding', '', 4500, 'Debit', OPENING_CATEGORY, 'Card', '', '', ''],
+    ['2026-11-01', 'Concert tickets I paid for', 'Alex', 1200, 'Owed', OPENING_CATEGORY, '', '', '', ''],
+  ],
+  Dropdowns: [
+    [LISTS.categories, LISTS.accounts, LISTS.friends, LISTS.creditCategories, LISTS.friendCategories],
+    ['Rent & Housing', 'Bank', 'Alex', 'Salary', 'Trip Split'],
+    ['Groceries', 'Cash', 'Sam', 'Refund', 'Food Split'],
+    ['Eating Out', 'Card', '', 'Interest', 'Loan'],
+    ['Transport', '', '', 'Cashback', 'Other'],
+    ['Health & Insurance', '', '', 'Gift', ''],
+    ['Shopping', '', '', 'Other', ''],
+    ['Subscriptions', '', '', OPENING_CATEGORY, ''],
+    ['Travel', '', '', '', ''],
+    ['Other', '', '', '', ''],
+    [OPENING_CATEGORY, '', '', '', ''],
+  ],
+  Instalments: [
+    ['Category', 'Daily', 'Monthly', 'Quarterly', 'Half annually', 'Annually'],
+    ['Health insurance', '=F2/365', '=F2/12', '=F2/4', '=F2/2', 12000],
+    ['Life insurance', '=F3/365', '=F3/12', '=F3/4', '=F3/2', 9600],
+    ['Cloud storage', '=F4/365', '=F4/12', '=F4/4', '=F4/2', 1300],
+  ],
+};
+
+function newKey_() {
+  return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); // 64 hex characters
+}
+
+function keysValid_(read, write) {
+  return read.length >= MIN_KEY_LENGTH && write.length >= MIN_KEY_LENGTH && read !== write;
+}
+
+// Keeps existing keys unless `rotate` is set or they are missing / too short / equal
+function ensureKeys_(rotate) {
+  const props = PropertiesService.getScriptProperties();
+  let read = props.getProperty('READ_KEY') || '';
+  let write = props.getProperty('WRITE_KEY') || '';
+  if (rotate || !keysValid_(read, write)) {
+    read = newKey_();
+    write = newKey_();
+    props.setProperties({ READ_KEY: read, WRITE_KEY: write });
+  }
+  return { read, write };
+}
+
+// The /exec URL of the web app, or '' when it is not deployed yet. Run from the editor,
+// getUrl() can return the /dev test URL instead; that one only works for you, so it is ignored.
+function serviceUrl_() {
+  try {
+    const url = ScriptApp.getService().getUrl() || '';
+    return /\/exec$/.test(url) ? url : '';
+  } catch (err) {
+    return '';
+  }
+}
+
+function dateFromTemplate_(v) {
+  const m = typeof v === 'string' && v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : v;
+}
+
+// Creates a tab from TEMPLATES if it does not exist. Returns true when created.
+function ensureTab_(ss, name) {
+  if (ss.getSheetByName(name)) return false;
+  const rows = TEMPLATES[name].map(r => r.map(dateFromTemplate_));
+  const sheet = ss.insertSheet(name);
+  sheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
+  sheet.getRange(1, 1, 1, rows[0].length).setFontWeight('bold');
+  sheet.setFrozenRows(1);
+  if (name === RECORDS_SHEET) addRecordsValidation_(sheet, rows.length);
+  return true;
+}
+
+// Sheet dropdowns for hand-typed rows. Warnings only: a sheet dropdown cannot change with the type.
+function addRecordsValidation_(sheet, rows) {
+  const headers = TEMPLATES.Records[0];
+  const col = h => headers.indexOf(h) + 1;
+  const n = Math.max(rows - 1, 1);
+  const inRange = a1 => SpreadsheetApp.newDataValidation()
+    .requireValueInRange(sheet.getParent().getRange(a1), true).setAllowInvalid(true).build();
+  sheet.getRange(2, col(COLUMNS.date), n, 1).setNumberFormat('yyyy-mm-dd');
+  sheet.getRange(2, col(COLUMNS.transactionType), n, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(TYPES, true).setAllowInvalid(false).build());
+  sheet.getRange(2, col(COLUMNS.category), n, 1).setDataValidation(inRange(`${DROPDOWNS_SHEET}!A2:A`));
+  sheet.getRange(2, col(COLUMNS.accountName), n, 1).setDataValidation(inRange(`${DROPDOWNS_SHEET}!B2:B`));
+  sheet.getRange(2, col(COLUMNS.toAccount), n, 1).setDataValidation(inRange(`${DROPDOWNS_SHEET}!B2:B`));
+  sheet.getRange(2, col(COLUMNS.name), n, 1).setDataValidation(inRange(`${DROPDOWNS_SHEET}!C2:C`));
+}
+
+// A deployed web app URL: https://script.google.com/macros/s/<id>/exec
+// (Google Workspace accounts get /a/macros/<domain>/s/<id>/exec)
+const EXEC_URL = /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+
+// The URL from Google if it reports the deployed one, else the one pasted into the Setup tab (or dialog)
+function webAppUrl_(ss) {
+  const found = serviceUrl_();
+  if (found) return found;
+  const sheet = ss.getSheetByName(SETUP_SHEET);
+  const pasted = sheet ? str_(sheet.getRange(SETUP_URL_CELL).getValue()) : '';
+  return EXEC_URL.test(pasted) ? pasted : '';
+}
+
+// Rewrites the Setup tab: the URL and the steps. It never holds a key; the dialog shows them.
+function writeSetupTab_(ss, url) {
+  let sheet = ss.getSheetByName(SETUP_SHEET);
+  if (!sheet) sheet = ss.insertSheet(SETUP_SHEET, 0);
+  const rows = [
+    ['Finance dashboard setup', ''],
+    ['The keys are not stored on this tab. Finance → Connection details shows them, with Copy buttons.', ''],
+    ['', ''],
+    ['Web app URL', url],
+    ['', ''],
+    ['Steps', ''],
+    ['1. Tabs and keys', 'Done. Run Finance → Set up again any time: existing tabs, keys and this URL are kept.'],
+    ['2. Deploy', 'Extensions → Apps Script → Deploy → New deployment → Web app. Execute as: Me, Who has access: Anyone → Deploy.'],
+    ['3. URL', `Paste the Web app URL (ends in /exec) into ${SETUP_URL_CELL}, or into Finance → Connection details.`],
+    ['4. Dashboard', 'Finance → Connection details → copy the Dashboard link and paste it into the dashboard.'],
+    ['5. Shortcut (optional)', 'python3 shortcut/make_shortcut.py, then give it the Web app URL and the WRITE_KEY from the same dialog.'],
+    ['', ''],
+    ['New keys', 'Finance → New keys. The old ones stop working at once: reconnect the dashboard and rebuild the Shortcut.'],
+  ];
+  sheet.clear();
+  sheet.getRange(1, 1, rows.length, 2).setValues(rows);
+  sheet.getRange('A1').setFontSize(14).setFontWeight('bold');
+  sheet.getRange('A2').setFontColor('#4b5563');
+  sheet.getRange(`A4:A${rows.length}`).setFontWeight('bold');
+  sheet.getRange(SETUP_URL_CELL).setFontFamily('Roboto Mono');
+  sheet.setColumnWidth(1, 200);
+  sheet.setColumnWidth(2, 720);
+  return sheet;
+}
+
+// Shows the dialog when run from the sheet. Run from the editor there is no window for it, so a toast says where to find it.
+function showDialogOrToast_(ss, message) {
+  try {
+    showConnectionDetails();
+  } catch (err) {
+    ss.toast(`${message} Open Finance → Connection details in the sheet for the keys and links.`, 'Finance setup', 15);
+  }
+}
+
+function runSetup_(rotate) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const created = [RECORDS_SHEET, DROPDOWNS_SHEET, 'Instalments'].filter(name => ensureTab_(ss, name));
+  ensureKeys_(rotate);
+  const url = webAppUrl_(ss);
+  const sheet = writeSetupTab_(ss, url);
+  // A fresh spreadsheet starts with an empty "Sheet1"; drop it once the real tabs exist
+  const blank = ss.getSheetByName('Sheet1');
+  if (blank && blank.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(blank);
+  sheet.activate();
+  showDialogOrToast_(ss, (created.length ? `Created ${created.join(', ')}.` : 'Setup is up to date.') +
+    (rotate ? ' New keys made.' : ''));
+  return { created, url };
+}
+
+/** Run this once: creates the tabs and keys, fills the Setup tab and shows the connection details. */
+function setup() {
+  return runSetup_(false);
+}
+
+/** Replaces both keys. The dashboard must reconnect and the Shortcut must be rebuilt. */
+function newKeys() {
+  try {
+    const ui = SpreadsheetApp.getUi();
+    const answer = ui.alert('Replace both keys?',
+      'The dashboard and the Shortcut stop working until you reconnect them with the new keys.', ui.ButtonSet.OK_CANCEL);
+    if (answer !== ui.Button.OK) return null;
+  } catch (err) {
+    // Run from the editor: there is no sheet window to ask in, and running it is the confirmation
+  }
+  return runSetup_(true);
+}
+
+// What the dialog shows. Only someone who can run this script (the owner or an editor) can open it.
+function connectionDetails_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const props = PropertiesService.getScriptProperties();
+  const readKey = props.getProperty('READ_KEY') || '';
+  const writeKey = props.getProperty('WRITE_KEY') || '';
+  const url = webAppUrl_(ss);
+  return {
+    url,
+    readKey,
+    writeKey,
+    keysOk: keysValid_(readKey, writeKey),
+    dashboardLink: url ? `${url}?key=${readKey}` : '',
+    testLink: url ? `${url}?key=${writeKey}&action=lists` : '',
+  };
+}
+
+/** Finance → Connection details: the URL, both keys and the Dashboard link, each with a Copy button. */
+function showConnectionDetails() {
+  const ui = SpreadsheetApp.getUi(); // throws when run from the editor
+  const tpl = HtmlService.createTemplateFromFile('Connection');
+  tpl.d = connectionDetails_();
+  ui.showModalDialog(tpl.evaluate().setWidth(520).setHeight(560), 'Connect your finance dashboard');
+}
+
+/** Called from the dialog when the URL is pasted there. Saves it to the Setup tab. */
+function saveWebAppUrl(url) {
+  const clean = str_(url);
+  if (!EXEC_URL.test(clean)) {
+    throw new Error('That is not a web app URL. It should look like https://script.google.com/macros/s/…/exec');
+  }
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  writeSetupTab_(ss, clean);
+  return connectionDetails_();
+}
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Finance')
+    .addItem('Connection details', 'showConnectionDetails')
+    .addItem('Set up / repair sheet', 'setup')
+    .addSeparator()
+    .addItem('New keys (disconnects dashboard and Shortcut)', 'newKeys')
+    .addToUi();
+}
+
 // ── endpoints ────────────────────────────────────────────────────────────────
 
 function doGet(e) {

@@ -10,7 +10,11 @@ The sheet is the database. The dashboard reads three tabs; any other tabs (your 
 
 Tab names and column headers must match exactly (case and spaces included). Columns are found by header, so their order does not matter, and extra columns are ignored.
 
-## Fastest way: import the templates
+## Fastest way: let the script create the tabs
+
+Create a new spreadsheet at [sheets.new](https://sheets.new) and go straight to [2. Apps Script](apps-script.md). Running `setup` creates all three tabs with headers, example rows and the sheet dropdowns below. Replace the example rows with your own (keep the header row).
+
+## Or import the templates
 
 The files in [`templates/`](templates/) are ready-made tabs with headers and a few example rows.
 
