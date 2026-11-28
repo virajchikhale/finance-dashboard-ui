@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .bg { fill: #0b0b0b; } .fg { stroke: #f1eee9; stroke-linecap: square; stroke-linejoin: miter; }
+    @media (prefers-color-scheme: dark) { .bg { fill: #f1eee9; } .fg { stroke: #0b0b0b; } }
+  </style>
+  <rect class="bg" width="32" height="32" rx="5"/>
+  <path class="fg" d="M8 11.5v15.5" stroke-width="2.8"/><circle class="fg" cx="13" cy="16" r="4.6" fill="none" stroke-width="2.8"/><path class="fg" d="M20.2 7.6a2.3 2.3 0 1 1 3.6 2.2l-3.9 4.2h4.6" fill="none" stroke-width="2"/>
+</svg>

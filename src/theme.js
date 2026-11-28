@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import { store } from './utils/storage';
 import Icon from './components/Icon';
 
@@ -11,16 +12,43 @@ const systemDark = () => typeof window !== 'undefined' && window.matchMedia?.('(
 export const savedTheme = () => { const t = store.get(KEY); return t === 'light' || t === 'dark' ? t : null; };
 export const currentTheme = () => savedTheme() || (systemDark() ? 'dark' : 'light');
 
+const BAR = { light: '#f1eee9', dark: '#0b0b0b' }; // browser bar colour (meta theme-color)
+
 export const applySavedTheme = () => {
   const t = savedTheme();
   if (t) document.documentElement.dataset.theme = t;
   else delete document.documentElement.dataset.theme;
+  // A chosen theme overrides the light/dark pair in index.html
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+    m.content = t ? BAR[t] : (m.media.includes('dark') ? BAR.dark : BAR.light);
+  });
 };
 
 export const setTheme = (t) => {
   store.set(KEY, t);
   applySavedTheme();
   window.dispatchEvent(new Event(EVENT));
+};
+
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+// Switches theme with a circle of the new theme growing out of (x, y), usually the toggle button.
+// Browsers without View Transitions fade the colours instead (html.theme-fade in index.css).
+export const switchTheme = (t, x = window.innerWidth / 2, y = 0) => {
+  const root = document.documentElement;
+  if (reducedMotion()) { setTheme(t); return; }
+  if (document.startViewTransition) {
+    const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.style.setProperty('--tx', `${x}px`);
+    root.style.setProperty('--ty', `${y}px`);
+    root.style.setProperty('--tr', `${Math.ceil(r)}px`);
+    // flushSync: React (and the charts) must repaint inside the transition, not after it
+    document.startViewTransition(() => flushSync(() => setTheme(t)));
+    return;
+  }
+  root.classList.add('theme-fade');
+  setTheme(t);
+  setTimeout(() => root.classList.remove('theme-fade'), 450);
 };
 
 // Re-renders when the theme changes, by toggle or by the system
@@ -37,7 +65,12 @@ export function useTheme() {
   const [theme, setState] = useState(currentTheme);
   const update = useCallback(() => setState(currentTheme()), []);
   useThemeChange(update);
-  const toggle = useCallback(() => setTheme(currentTheme() === 'dark' ? 'light' : 'dark'), []);
+  const toggle = useCallback((e) => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    const box = e?.currentTarget?.getBoundingClientRect?.();
+    if (box && box.width) switchTheme(next, box.left + box.width / 2, box.top + box.height / 2);
+    else switchTheme(next);
+  }, []);
   return [theme, toggle];
 }
 

@@ -6,9 +6,9 @@ import App from './App';
 
 // "/" landing page, "/setup" guided setup, "/app" the dashboard (sends you to /setup until a sheet is connected)
 const ROUTES = {
-  '/': { page: Landing, title: 'Finances: your Google Sheet as a finance dashboard' },
-  '/setup': { page: SetupTour, title: 'Set up · Finances' },
-  '/app': { page: App, title: 'Dashboard · Finances' },
+  '/': { page: Landing, title: 'pai² · har pai ka hisaab' },
+  '/setup': { page: SetupTour, title: 'Set up · pai²' },
+  '/app': { page: App, title: 'Dashboard · pai²' },
 };
 
 const NotFound = () => (
@@ -27,7 +27,7 @@ const NotFound = () => (
 export default function Root() {
   const path = usePath();
   const route = ROUTES[path];
-  useEffect(() => { document.title = route ? route.title : 'Not found · Finances'; }, [route]);
+  useEffect(() => { document.title = route ? route.title : 'Not found · pai²'; }, [route]);
   const Page = route ? route.page : NotFound;
   return <Page />;
 }

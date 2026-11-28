@@ -145,7 +145,7 @@ const StepBody = ({ id, onConnected }) => {
         <>
           <p>Your spreadsheet is the database: every entry is a plain row you can see, edit and keep.</p>
           <ol className="st-list">
-            <li>Create a new, empty spreadsheet. Any name works, for example <i>Finances</i>.</li>
+            <li>Create a new, empty spreadsheet. Any name works, for example <i>pai²</i>.</li>
             <li>Leave it open in that tab. You do not need to add anything: the script builds the tabs for you.</li>
           </ol>
           <InkButton href="https://sheets.new" target="_blank" rel="noopener noreferrer">Create a sheet</InkButton>
@@ -242,7 +242,7 @@ const SetupTour = () => {
   return (
     <div className="x st">
       <header className="st-top">
-        <Link className="x-tag" to="/"><span className="x-sq" aria-hidden="true" />Finances</Link>
+        <Link className="st-brand" to="/" aria-label="pai² home"><span className="wordmark">pai²</span></Link>
         <div className="st-top-right">
           {connected
             ? <InkButton to="/app" arrow="→">Open dashboard</InkButton>

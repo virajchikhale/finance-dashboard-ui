@@ -29,7 +29,7 @@ const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
 export const Receipt = ({ title = 'NOVEMBER', lines, total, stamp, className = '' }) => (
   <div className={`x-receipt ${className}`} aria-hidden="true">
     <div className="x-receipt-head">
-      <b>FINANCES</b>
+      <b>PAI²</b>
       <span>{title}</span>
     </div>
     <div className="x-receipt-rule" />
