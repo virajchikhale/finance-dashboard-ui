@@ -136,3 +136,16 @@ describe('DashboardTour', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 });
+
+describe('theme toggle', () => {
+  test('switches between light and dark, remembers the choice, and applies it to the page', () => {
+    goTo('/');
+    render(<Root />);
+    const toggle = screen.getByRole('button', { name: /switch to dark mode/i }); // jsdom reports a light system
+    fireEvent.click(toggle);
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(store.get('theme')).toBe('dark');
+    fireEvent.click(screen.getByRole('button', { name: /switch to light mode/i }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+  });
+});

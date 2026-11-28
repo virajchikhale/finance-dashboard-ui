@@ -1,5 +1,6 @@
 /* Setup tour (/setup): shared look in money.css, layout here. Classes are st- prefixed. */
 .st { min-height: 100vh; }
+.st-top-right { display: flex; align-items: center; gap: 16px; }
 .st-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1200px; margin: 0 auto; padding: 18px 32px; }
 
 .st-layout { display: grid; grid-template-columns: 300px 1fr; gap: 48px; max-width: 1200px; margin: 0 auto; padding: 18px 32px 80px; align-items: start; }
@@ -23,9 +24,9 @@
 
 /* card */
 .st-main { min-width: 0; }
-.st-card { position: relative; background: #fbfaf7; border: 2px solid var(--x-ink); box-shadow: 10px 10px 0 var(--x-ink); padding: 34px 40px 28px; overflow: hidden; }
+.st-card { position: relative; background: var(--x-card); border: 2px solid var(--x-ink); box-shadow: 10px 10px 0 var(--x-ink); padding: 34px 40px 28px; overflow: hidden; }
 .st-num { position: absolute; right: 18px; top: -18px; font-family: var(--x-display); font-weight: 800; font-size: 170px; line-height: 1;
-  color: transparent; -webkit-text-stroke: 1.5px rgba(11, 11, 11, .14); pointer-events: none; user-select: none; }
+  color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--x-ink) 16%, transparent); pointer-events: none; user-select: none; }
 .st-kicker { position: relative; }
 .st-title { position: relative; margin: 14px 0 22px; font-size: clamp(36px, 4.6vw, 60px); outline: none; max-width: 14ch; }
 .st-body { position: relative; padding-top: 22px; font-size: 16px; line-height: 1.65; color: var(--x-ink-2); }
@@ -58,7 +59,9 @@
 .st-file .x-btn-label { padding: 10px 14px; }
 .st-code { border-top: 1.5px solid var(--x-ink); }
 .st-code summary { cursor: pointer; padding: 9px 16px; font: 600 12px var(--x-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--x-ink); }
-.st-code pre { margin: 0; max-height: 280px; overflow: auto; padding: 14px 16px; font: 12px/1.55 var(--x-mono); background: var(--x-ink); color: #e9e5dd; }
+.st-code pre { margin: 0; max-height: 280px; overflow: auto; padding: 14px 16px; font: 12px/1.55 var(--x-mono); background: var(--x-band); color: var(--x-band-text); }
+/* the code inside the block must not pick up the inline-code style above */
+.st-body .st-code code { background: none; padding: 0; font: inherit; color: inherit; }
 
 /* connect */
 .st-connect { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin: 0 0 16px; }

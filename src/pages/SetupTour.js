@@ -7,6 +7,7 @@ import '@fontsource-variable/fraunces';
 import Icon from '../components/Icon';
 import { Coin } from './Money';
 import { InkButton, InkAction } from './Ink';
+import { ThemeToggle } from '../theme';
 import './money.css';
 import './setup.css';
 
@@ -242,9 +243,12 @@ const SetupTour = () => {
     <div className="x st">
       <header className="st-top">
         <Link className="x-tag" to="/"><span className="x-sq" aria-hidden="true" />Finances</Link>
-        {connected
-          ? <InkButton to="/app" arrow="→">Open dashboard</InkButton>
-          : <span className="x-label">■ About 10 minutes · ₹0</span>}
+        <div className="st-top-right">
+          {connected
+            ? <InkButton to="/app" arrow="→">Open dashboard</InkButton>
+            : <span className="x-label">■ About 10 minutes · ₹0</span>}
+          <ThemeToggle className="x-theme" />
+        </div>
       </header>
 
       <div className="st-layout">

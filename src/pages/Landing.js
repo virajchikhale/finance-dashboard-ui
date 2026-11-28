@@ -4,6 +4,7 @@ import { Link } from '../router';
 import { loadSheetUrl } from '../utils/storage';
 import { Coin, Note, Receipt } from './Money';
 import { InkButton } from './Ink';
+import { ThemeToggle, useTheme } from '../theme';
 import './money.css';
 import './landing.css';
 
@@ -52,6 +53,7 @@ const PRIVACY = [
 
 const Landing = () => {
   const ref = useReveal();
+  const [theme] = useTheme();
   const connected = Boolean(loadSheetUrl());
   const primary = connected
     ? <InkButton to="/app">Open your dashboard</InkButton>
@@ -68,6 +70,7 @@ const Landing = () => {
             {connected
               ? <Link className="x-tag" to="/app"><span className="x-sq" aria-hidden="true" />Dashboard</Link>
               : <Link className="x-tag" to="/setup"><span className="x-sq" aria-hidden="true" />Get started</Link>}
+            <ThemeToggle className="x-theme" />
           </nav>
         </div>
       </header>
@@ -141,8 +144,8 @@ const Landing = () => {
             </div>
             <figure className="lp-shot x-rv">
               <picture>
-                <source srcSet="/landing/mobile-light.png" media="(max-width: 640px)" width="390" height="844" />
-                <img src="/landing/desktop-light.png" width="1440" height="1000" loading="lazy"
+                <source srcSet={`/landing/mobile-${theme}.png`} media="(max-width: 640px)" width="390" height="844" />
+                <img src={`/landing/desktop-${theme}.png`} width="1440" height="1000" loading="lazy"
                   alt="The dashboard overview: this month's spending, daily average, budget projection, net worth and spending by category." />
               </picture>
               <figcaption>Fig. 1: the overview, with made-up demo data.</figcaption>

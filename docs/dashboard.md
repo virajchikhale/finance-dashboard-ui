@@ -49,6 +49,7 @@ After the first connection the dashboard offers a short tour (six steps, **Esc**
 
 - **Monthly spending budget:** drives *Budget left* and the month-end projection. 0 hides them.
 - **Credit cards and pay-later accounts:** ticked accounts are shown as money owed and subtracted from net worth. By default, names ending in `CC` or `PL` are ticked.
+- **Light / dark** (moon or sun icon next to the gear, also on the landing and setup pages): follows your system until you pick one; the choice is remembered in this browser.
 - **Help:** replay the tour, or open the setup guide.
 - **Disconnect sheet:** removes the saved URL and key from this browser and returns to the setup guide.
 

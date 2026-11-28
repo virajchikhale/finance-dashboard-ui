@@ -7,6 +7,10 @@
   --x-ink-2: #3b3935;
   --x-muted: #75716a;
   --x-rule: rgba(11, 11, 11, 0.16);
+  --x-card: #fbfaf7;
+  --x-band: #0b0b0b;          /* the black sections and ticker */
+  --x-band-text: #f1eee9;
+  --x-band-muted: #b9b5ad;
   --x-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
   --x-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
@@ -14,6 +18,17 @@
   color: var(--x-ink);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+/* dark: chosen with the toggle, or the system unless light was chosen */
+:root[data-theme="dark"] .x {
+  --x-paper: #0b0b0b; --x-paper-2: #161514; --x-card: #151514; --x-ink: #f1eee9; --x-ink-2: #c9c5bd; --x-muted: #8f8b83;
+  --x-rule: rgba(241, 238, 233, 0.16); --x-band: #1c1b19; color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .x {
+    --x-paper: #0b0b0b; --x-paper-2: #161514; --x-card: #151514; --x-ink: #f1eee9; --x-ink-2: #c9c5bd; --x-muted: #8f8b83;
+    --x-rule: rgba(241, 238, 233, 0.16); --x-band: #1c1b19; color-scheme: dark;
+  }
 }
 .x ::selection { background: var(--x-ink); color: var(--x-paper); }
 .x :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
@@ -29,6 +44,11 @@
   color: var(--x-ink); text-decoration: none; }
 .x-tag:hover { text-decoration: underline; text-underline-offset: 4px; }
 
+/* light/dark toggle in the top bars */
+.x-theme { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1.5px solid var(--x-ink); background: transparent; color: var(--x-ink); cursor: pointer; }
+.x-theme:hover { background: var(--x-ink); color: var(--x-paper); }
+.x-theme .icon { width: 16px; height: 16px; }
+
 /* buttons: label block + arrow block, square corners */
 .x-btn { display: inline-flex; align-items: stretch; gap: 3px; text-decoration: none; color: var(--x-paper); font: 650 15px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   cursor: pointer; border: 0; padding: 0; background: none; }
@@ -42,11 +62,12 @@
 .x-btn:disabled .x-btn-label { background: var(--x-ink); color: var(--x-paper); }
 .x-btn-ghost .x-btn-label { background: transparent; color: var(--x-ink); }
 .x-btn-ghost:hover .x-btn-label { background: var(--x-ink); color: var(--x-paper); }
-.x-dark .x-btn-label, .x-dark .x-btn-arrow, .x-btn-light .x-btn-label, .x-btn-light .x-btn-arrow { background: var(--x-paper); color: var(--x-ink); border-color: var(--x-paper); }
+.x-btn-light .x-btn-label, .x-btn-light .x-btn-arrow { background: var(--x-paper); color: var(--x-ink); border-color: var(--x-paper); }
+.x-dark .x-btn-label, .x-dark .x-btn-arrow { background: var(--x-band-text); color: var(--x-band); border-color: var(--x-band-text); }
 
 /* black sections, with ruler ticks down both edges */
-.x-dark { background: var(--x-ink); color: var(--x-paper); position: relative; }
-.x-dark .x-label { color: #b9b5ad; }
+.x-dark { background: var(--x-band); color: var(--x-band-text); position: relative; }
+.x-dark .x-label { color: var(--x-band-muted); }
 .x-dark .x-rule { background: rgba(241, 238, 233, 0.2); }
 .x-ruler { position: absolute; top: 0; bottom: 0; width: 22px; pointer-events: none;
   background: repeating-linear-gradient(to bottom, rgba(241, 238, 233, .35) 0 1px, transparent 1px 14px); }
@@ -60,7 +81,8 @@
 .x-rv.x-in { opacity: 1; transform: none; }
 
 /* receipt */
-.x-receipt { position: relative; width: 300px; padding: 22px 22px 30px; background: #fbfaf7; color: var(--x-ink);
+.x-receipt { --x-ink: #0b0b0b; --x-muted: #75716a; --x-paper: #fbfaf7; /* a receipt stays paper-white in dark mode */
+  position: relative; width: 300px; padding: 22px 22px 30px; background: #fbfaf7; color: var(--x-ink);
   font: 13px/1.55 var(--x-mono); letter-spacing: .02em; box-shadow: 0 1px 0 var(--x-rule), 0 24px 40px -24px rgba(0, 0, 0, .35);
   /* torn top and bottom edges */
   -webkit-mask: linear-gradient(#000 0 0) 0 7px / 100% calc(100% - 14px) no-repeat,

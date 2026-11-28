@@ -1,6 +1,7 @@
 import React from 'react';
 import Icon from '../Icon';
 import { Link } from '../../router';
+import { ThemeToggle } from '../../theme';
 
 const LABELS = { overview: 'Overview', transactions: 'Transactions', friends: 'Friends' };
 
@@ -8,7 +9,7 @@ const Header = ({ tabs, activeTab, setActiveTab, filtersOpen, setFiltersOpen, la
   <header className="topbar">
     <div className="topbar-inner">
       <Link className="brand" to="/" title="Home">
-        <span className="brand-mark"><Icon name="mark" className="icon" /></span>
+        <span className="brand-mark" aria-hidden="true" />
         Finances
       </Link>
 
@@ -28,6 +29,7 @@ const Header = ({ tabs, activeTab, setActiveTab, filtersOpen, setFiltersOpen, la
         <button type="button" className="btn" onClick={onRefresh} disabled={loading} title="Refresh" data-tour="refresh">
           <Icon name="refresh" /><span className="btn-label">{loading ? 'Refreshing…' : 'Refresh'}</span>
         </button>
+        <ThemeToggle />
         <button type="button" className="btn btn-ghost" onClick={onOpenSettings} title="Settings" aria-label="Settings" data-tour="settings">
           <Icon name="settings" />
         </button>
