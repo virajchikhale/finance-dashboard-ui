@@ -1,5 +1,7 @@
 /* Setup tour (/setup): shared look in money.css, layout here. Classes are st- prefixed. */
 .st { min-height: 100vh; }
+.st-brand { color: var(--x-ink); text-decoration: none; }
+.st-brand .wordmark { font-size: 24px; }
 .st-top-right { display: flex; align-items: center; gap: 16px; }
 .st-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1200px; margin: 0 auto; padding: 18px 32px; }
 

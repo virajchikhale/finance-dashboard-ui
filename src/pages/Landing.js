@@ -31,6 +31,7 @@ const TICKER = [
   ['▼', 'Groceries', '₹1,240'], ['▲', 'Salary', '₹85,000'], ['▼', 'Eating out', '₹860'], ['▼', 'Metro', '₹60'],
   ['⇄', 'Bank → Cash', '₹10,000'], ['▼', 'Rent', '₹22,000'], ['●', 'Alex owes you', '₹1,200'], ['▼', 'Coffee', '₹180'],
   ['▼', 'Card bill', '₹15,000'], ['▲', 'Refund', '₹499'], ['▼', 'Cab', '₹320'], ['●', 'You owe Sam', '₹1,500'],
+  ['■', 'One pai', '₹0.0052'],
 ];
 
 const STORY = ['Salary in.', 'Rent out.', 'Card bill, somewhere.', 'Coffee. Coffee. Cab.', 'Then the month is over.'];
@@ -63,7 +64,7 @@ const Landing = () => {
     <div className="x lp" ref={ref}>
       <header className="lp-top">
         <div className="lp-wrap lp-top-row">
-          <Link className="x-tag lp-brand" to="/"><span className="x-sq" aria-hidden="true" />Finances</Link>
+          <Link className="lp-brand" to="/" aria-label="pai² home"><span className="wordmark">pai²</span></Link>
           <nav className="lp-nav" aria-label="Page">
             <a className="x-tag" href="#how"><span className="x-sq" aria-hidden="true" />How</a>
             <a className="x-tag" href="#privacy"><span className="x-sq" aria-hidden="true" />Privacy</a>
@@ -87,7 +88,7 @@ const Landing = () => {
           </div>
           <div className="lp-wrap lp-hero-grid">
             <div className="lp-hero-copy">
-              <p className="x-label">■ A finance dashboard for your Google Sheet</p>
+              <p className="x-label">■ pai² · a finance dashboard for your Google Sheet</p>
               <h1 className="x-display lp-h1">Where did it all go?</h1>
             </div>
             <Receipt
@@ -132,6 +133,38 @@ const Landing = () => {
               {STORY.map((line, i) => <li key={line} className="x-rv" style={{ transitionDelay: `${i * 60}ms` }}>{line}</li>)}
             </ol>
             <p className="lp-story-end x-rv">You need one honest number.</p>
+          </div>
+        </section>
+
+        {/* the name, as a dictionary entry */}
+        <section id="name" className="lp-section lp-name">
+          <div className="lp-wrap">
+            <p className="x-label">■ The name</p>
+            <div className="lp-name-head">
+              <h2 className="lp-name-word">pai²</h2>
+              <p className="lp-name-say">
+                <span className="lp-name-ipa">/paɪ · paɪ/</span>
+                Say it twice, the way your nani did.
+              </p>
+            </div>
+            <dl className="lp-dict">
+              <div className="x-rv">
+                <dt><b>pai</b> <span lang="hi">पाई · पै</span> <i>noun</i></dt>
+                <dd>The smallest coin India ever minted: twelve to an anna, 192 to a rupee. Last struck in 1942, withdrawn in 1947. Worth about half a paisa, and never forgotten.</dd>
+              </div>
+              <div className="x-rv">
+                <dt><b>pai-pai ka hisaab</b> <span lang="hi">पाई-पाई का हिसाब</span> <i>idiom</i></dt>
+                <dd>An account of every last pai. Asked for by every Indian parent, at every month-end, since forever. Also: <span lang="mr">पै न पै</span>, in Marathi.</dd>
+              </div>
+              <div className="x-rv">
+                <dt><b>pai²</b> <i>app</i></dt>
+                <dd>Pai pai, written the way an engineer would. Every rupee you spend, down to the last pai, kept in your own Google Sheet.</dd>
+              </div>
+            </dl>
+            <blockquote className="lp-quote x-rv">
+              <p>“Pai-pai ka hisaab rakhna.”</p>
+              <footer>Every Indian parent, ever. We just built the app for it.</footer>
+            </blockquote>
           </div>
         </section>
 
@@ -229,10 +262,10 @@ const Landing = () => {
             <Coin size={84} className="lp-c1" /><Coin size={60} className="lp-c2" /><Coin size={72} className="lp-c3" /><Note width={150} className="lp-c4" />
           </div>
           <div className="lp-wrap">
-            <h2 className="x-display lp-h1 lp-end-title">Know where your money goes.</h2>
+            <h2 className="x-display lp-h1 lp-end-title">Har pai ka hisaab.</h2>
             <div className="x-rule" />
             <div className="lp-hero-foot">
-              <p className="lp-lede">Free, no sign-up, and the code is on GitHub.</p>
+              <p className="lp-lede">Know where every rupee goes, down to the last pai. Free, no sign-up, and the code is on GitHub.</p>
               <div className="lp-actions">{primary}</div>
             </div>
           </div>
@@ -241,7 +274,7 @@ const Landing = () => {
 
       <footer className="lp-foot">
         <div className="lp-wrap lp-foot-row">
-          <span className="x-tag"><span className="x-sq" aria-hidden="true" />Finances</span>
+          <span className="lp-foot-brand"><span className="wordmark">pai²</span><span className="x-label">Har pai ka hisaab</span></span>
           <nav className="lp-foot-links" aria-label="Footer">
             <Link to="/setup">Setup guide</Link>
             <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub</a>

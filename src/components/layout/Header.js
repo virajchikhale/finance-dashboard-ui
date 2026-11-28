@@ -8,9 +8,8 @@ const LABELS = { overview: 'Overview', transactions: 'Transactions', friends: 'F
 const Header = ({ tabs, activeTab, setActiveTab, filtersOpen, setFiltersOpen, lastUpdated, loading, onRefresh, onOpenSettings, hideAmounts, onToggleHide }) => (
   <header className="topbar">
     <div className="topbar-inner">
-      <Link className="brand" to="/" title="Home">
-        <span className="brand-mark" aria-hidden="true" />
-        Finances
+      <Link className="brand" to="/" title="pai² home">
+        <span className="wordmark">pai²</span>
       </Link>
 
       <nav className="tabs" role="tablist" aria-label="Sections" data-tour="tabs">
