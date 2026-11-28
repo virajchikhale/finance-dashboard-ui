@@ -192,9 +192,12 @@ describe('Code.gs doGet', () => {
     expect(ctx.doGet({ parameter: { key: READ } }).Records).toEqual([]);
   });
 
-  test('the manifest limits the script to this spreadsheet', () => {
+  test('the manifest limits the script to this spreadsheet (plus showing its own dialog)', () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'appsscript.json'), 'utf8'));
-    expect(manifest.oauthScopes).toEqual(['https://www.googleapis.com/auth/spreadsheets.currentonly']);
+    expect(manifest.oauthScopes).toEqual([
+      'https://www.googleapis.com/auth/spreadsheets.currentonly',
+      'https://www.googleapis.com/auth/script.container.ui',
+    ]);
     expect(SOURCE).toMatch(/@OnlyCurrentDoc/);
   });
 
@@ -251,5 +254,154 @@ describe('type helpers', () => {
   test('opening balance rows are recognised by category', () => {
     expect(isOpeningBalance({ Category: 'Opening Balance' })).toBe(true);
     expect(isOpeningBalance({ Category: 'Trip' })).toBe(false);
+  });
+});
+
+describe('Code.gs setup', () => {
+  // A spreadsheet fake that records cell values; formatting calls are accepted and ignored.
+  // `ui: false` behaves like running from the editor, where SpreadsheetApp.getUi() throws.
+  function loadBook({ props = {}, url = '', tabs = {}, ui = true } = {}) {
+    const book = {};
+    const shown = [];
+    const toasts = [];
+    const makeSheet = (name, rows = []) => {
+      const s = fakeSheet(rows);
+      const chain = new Proxy({}, { get: () => () => chain });
+      const baseRange = s.getRange;
+      s.getRange = (a, ...rest) => {
+        if (typeof a === 'string') {
+          const m = a.match(/^([A-Z])(\d+)/);
+          const r = baseRange(Number(m[2]), m[1].charCodeAt(0) - 64);
+          return Object.assign(Object.create(chain), r, { getValue: () => r.getValues()[0][0] });
+        }
+        return Object.assign(Object.create(chain), baseRange(a, ...rest));
+      };
+      Object.assign(s, {
+        name,
+        clear: () => { s.data.length = 0; },
+        setFrozenRows: () => {}, setColumnWidth: () => {}, activate: () => {},
+        getParent: () => ss,
+      });
+      book[name] = s;
+      return s;
+    };
+    const ss = {
+      getSheetByName: n => book[n] || null,
+      insertSheet: n => makeSheet(n),
+      getSheets: () => Object.values(book),
+      deleteSheet: s => { delete book[s.name]; },
+      getRange: () => ({}),
+      toast: m => toasts.push(m),
+    };
+    Object.entries(tabs).forEach(([n, rows]) => makeSheet(n, rows));
+    const validation = new Proxy({}, { get: () => () => validation });
+    const fakeUi = {
+      showModalDialog: (html) => shown.push(html.d),
+      alert: () => 'OK',
+      Button: { OK: 'OK' },
+      ButtonSet: { OK_CANCEL: 1 },
+    };
+    let uuid = 0;
+    const ctx = {
+      SpreadsheetApp: {
+        getActiveSpreadsheet: () => ss,
+        newDataValidation: () => validation,
+        getUi: () => { if (!ui) throw new Error('Cannot call SpreadsheetApp.getUi() from this context.'); return fakeUi; },
+      },
+      HtmlService: {
+        createTemplateFromFile: () => {
+          const tpl = { evaluate: () => ({ setWidth: () => ({ setHeight: () => ({ d: tpl.d }) }) }) };
+          return tpl;
+        },
+      },
+      PropertiesService: { getScriptProperties: () => ({
+        getProperty: k => props[k] ?? null,
+        setProperties: o => Object.assign(props, o),
+      }) },
+      Utilities: { getUuid: () => `0000000${++uuid}-aaaa-4bbb-8ccc-dddddddddddd` },
+      ScriptApp: { getService: () => ({ getUrl: () => url }) },
+    };
+    vm.createContext(ctx);
+    vm.runInContext(SOURCE, ctx);
+    return { ctx, book, props, shown, toasts };
+  }
+  const cell = (sheet, a1) => sheet.getRange(a1).getValue();
+  const EXEC = 'https://script.google.com/macros/s/AKfy-abc_123/exec';
+
+  test('creates the tabs and keys, and shows the keys in the dialog but never on the sheet', () => {
+    const { ctx, book, props, shown } = loadBook({ tabs: { Sheet1: [] } });
+    const result = ctx.setup();
+    expect(result.created).toEqual(['Records', 'Dropdowns', 'Instalments']);
+    expect(book.Sheet1).toBeUndefined();
+    expect(book.Records.data[0]).toContain('Transaction Type');
+    expect(Object.prototype.toString.call(book.Records.data[1][0])).toBe('[object Date]'); // a real date, not text
+    expect(book.Records.data[1][0].getDate()).toBe(1);
+    expect(props.READ_KEY).toHaveLength(64);
+    expect(props.WRITE_KEY).toHaveLength(64);
+    expect(props.READ_KEY).not.toBe(props.WRITE_KEY);
+
+    const everyCell = Object.values(book).flatMap(sh => sh.data.flat()).map(String).join('\n');
+    expect(everyCell).not.toContain(props.READ_KEY);
+    expect(everyCell).not.toContain(props.WRITE_KEY);
+
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toMatchObject({ readKey: props.READ_KEY, writeKey: props.WRITE_KEY, keysOk: true, url: '', dashboardLink: '' });
+  });
+
+  test('run from the editor it shows a toast instead of the dialog', () => {
+    const { ctx, shown, toasts } = loadBook({ ui: false });
+    ctx.setup();
+    expect(shown).toHaveLength(0);
+    expect(toasts[0]).toMatch(/Connection details/);
+  });
+
+  test('the tabs it creates pass the API: the template lists are accepted', () => {
+    const { ctx } = loadBook();
+    ctx.setup();
+    const lists = ctx.readLists_(ctx.SpreadsheetApp.getActiveSpreadsheet());
+    expect(ctx.validateEntry_({ description: 'x', amount: '1', transactionType: 'Debit', category: 'Groceries', accountName: 'Bank' }, lists).row).toBeTruthy();
+  });
+
+  test('running again keeps existing tabs, keys and a pasted URL', () => {
+    const records = [['Date', 'Description'], ['mine', 'row']];
+    const keys = { READ_KEY: READ, WRITE_KEY: KEY };
+    const { ctx, book, props, shown } = loadBook({ props: keys, tabs: { Records: records } });
+    ctx.setup();
+    expect(book.Records.data).toEqual(records);
+    expect(props).toEqual({ READ_KEY: READ, WRITE_KEY: KEY });
+    book.Setup.getRange('B4').setValue(EXEC);
+    ctx.setup();
+    expect(cell(book.Setup, 'B4')).toBe(EXEC);
+    expect(shown[1]).toMatchObject({ url: EXEC, dashboardLink: `${EXEC}?key=${READ}`, testLink: `${EXEC}?key=${KEY}&action=lists` });
+  });
+
+  test('uses the deployed /exec URL but not the /dev test URL', () => {
+    const live = loadBook({ url: EXEC });
+    live.ctx.setup();
+    expect(cell(live.book.Setup, 'B4')).toBe(EXEC);
+    const dev = loadBook({ url: 'https://script.google.com/macros/s/x/dev' });
+    dev.ctx.setup();
+    expect(cell(dev.book.Setup, 'B4')).toBe('');
+  });
+
+  test('the dialog saves a pasted URL, and refuses anything that is not a web app URL', () => {
+    const { ctx, book } = loadBook();
+    ctx.setup();
+    expect(() => ctx.saveWebAppUrl('https://evil.example/macros/s/x/exec')).toThrow(/not a web app URL/);
+    expect(() => ctx.saveWebAppUrl('https://script.google.com/macros/s/x/dev')).toThrow(/not a web app URL/);
+    expect(ctx.saveWebAppUrl(` ${EXEC} `).url).toBe(EXEC);
+    expect(cell(book.Setup, 'B4')).toBe(EXEC);
+    const workspace = 'https://script.google.com/a/macros/example.com/s/abc/exec';
+    expect(ctx.saveWebAppUrl(workspace).url).toBe(workspace);
+  });
+
+  test('replaces weak keys, and New keys replaces good ones', () => {
+    const { ctx, props } = loadBook({ props: { READ_KEY: 'short', WRITE_KEY: 'short' } });
+    ctx.setup();
+    expect(props.READ_KEY).toHaveLength(64);
+    const before = props.READ_KEY;
+    ctx.newKeys();
+    expect(props.READ_KEY).not.toBe(before);
+    expect(props.READ_KEY).not.toBe(props.WRITE_KEY);
   });
 });

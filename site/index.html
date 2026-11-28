@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finance Dashboard: your Google Sheet, as a personal finance dashboard</title>
+  <meta name="description" content="Log expenses from your iPhone in seconds and see where your money goes. Your Google Sheet is the database. No server, no sign-up, free.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="Finance Dashboard">
+  <meta property="og:description" content="Your Google Sheet, as a personal finance dashboard. No server, no sign-up, free.">
+  <meta property="og:image" content="img/desktop-light.png">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-row">
+      <a class="brand" href="#top" aria-label="Finance Dashboard home">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9m6 10V5m6 14v-7"/></svg></span>
+        Finance Dashboard
+      </a>
+      <nav class="nav-links" aria-label="Page">
+        <a href="#how">How it works</a>
+        <a href="#setup">Setup</a>
+        <a href="#privacy">Privacy</a>
+        <a class="btn btn-ghost" href="https://github.com/virajchikhale/finance-dashboard-ui">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Free · No server · No sign-up</p>
+        <h1>Your Google Sheet,<br>as a finance dashboard.</h1>
+        <p class="lede">Log an expense from your iPhone in seconds. See what you spent, what is left of your budget, your real net worth and who owes whom. The sheet is the database, so your data never leaves your Google account.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#setup">Set it up in 15 minutes</a>
+          <a class="btn" href="https://github.com/virajchikhale/finance-dashboard-ui">View the code</a>
+        </div>
+        <figure class="shot shot-hero">
+          <picture>
+            <source srcset="img/mobile-dark.png" media="(max-width: 640px) and (prefers-color-scheme: dark)" width="390" height="844">
+            <source srcset="img/mobile-light.png" media="(max-width: 640px)" width="390" height="844">
+            <source srcset="img/desktop-dark.png" media="(prefers-color-scheme: dark)" width="1440" height="1000">
+            <img src="img/desktop-light.png" width="1440" height="1000" alt="The dashboard overview: this month's spending, daily average, budget projection, net worth and spending by category.">
+          </picture>
+        </figure>
+        <p class="caption">Shown with made-up demo data.</p>
+      </div>
+    </section>
+
+    <section class="strip" aria-label="At a glance">
+      <div class="wrap strip-row">
+        <div><b>0</b><span>servers or databases to run</span></div>
+        <div><b>~5 s</b><span>to log an expense on iPhone</span></div>
+        <div><b>1</b><span>run of a script to set up the sheet</span></div>
+        <div><b>₹0</b><span>to use, forever</span></div>
+      </div>
+    </section>
+
+    <section id="how" class="section">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <p class="sub">Three small pieces, all yours. Nothing sits in between.</p>
+        <div class="flow" role="img" aria-label="The iPhone Shortcut adds rows through the Apps Script web app, which reads and writes your Google Sheet. The dashboard reads through the same web app.">
+          <div class="node">
+            <span class="node-k">Write</span>
+            <b>iPhone Shortcut</b>
+            <span>Amount, category, account. Done.</span>
+          </div>
+          <div class="arrow" aria-hidden="true"><span>WRITE_KEY</span></div>
+          <div class="node node-center">
+            <span class="node-k">API</span>
+            <b>Apps Script</b>
+            <span>Runs in your Google account, checks every entry</span>
+          </div>
+          <div class="arrow arrow-both" aria-hidden="true"><span></span></div>
+          <div class="node">
+            <span class="node-k">Store</span>
+            <b>Google Sheet</b>
+            <span>Plain rows you can edit, sort and keep forever</span>
+          </div>
+        </div>
+        <div class="flow-below">
+          <div class="arrow-up" aria-hidden="true"><span>READ_KEY</span></div>
+          <div class="node">
+            <span class="node-k">Read</span>
+            <b>Dashboard</b>
+            <span>A static page in your browser. It talks only to Google.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="wrap">
+        <h2>Everything a monthly check-in needs</h2>
+        <div class="features">
+          <article>
+            <h3>Budget and projection</h3>
+            <p>This month's spending, your daily average and where the month will end against your budget.</p>
+          </article>
+          <article>
+            <h3>Net worth that counts card dues</h3>
+            <p>Bank and cash balances minus what you owe on credit cards, plus what friends owe you.</p>
+          </article>
+          <article>
+            <h3>Where the money went</h3>
+            <p>By category, by account and by month. Transfers between your own accounts are never counted as spending.</p>
+          </article>
+          <article>
+            <h3>Friends and splits</h3>
+            <p>Record who paid for what. See each friend's balance and settle up when you are square.</p>
+          </article>
+          <article>
+            <h3>Fixed commitments</h3>
+            <p>Insurance and subscriptions, spread into a monthly figure so a yearly bill never surprises you.</p>
+          </article>
+          <article>
+            <h3>Any screen, light or dark</h3>
+            <p>Built for phones first and follows your system theme.</p>
+          </article>
+        </div>
+        <div class="gallery">
+          <figure class="shot shot-phone">
+            <picture>
+              <source srcset="img/mobile-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="img/mobile-light.png" width="390" height="844" loading="lazy" alt="The dashboard on a phone.">
+            </picture>
+          </figure>
+          <figure class="shot">
+            <picture>
+              <source srcset="img/friends-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="img/friends-light.png" width="1440" height="640" loading="lazy" alt="The Friends tab: what each friend owes you or you owe them.">
+            </picture>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup" class="section">
+      <div class="wrap setup">
+        <div>
+          <h2>Set up in one run</h2>
+          <p class="sub">No CSV imports, no keys to generate by hand. Run the script once and it builds the sheet for you.</p>
+          <ol class="steps">
+            <li>
+              <b>Make an empty Google Sheet</b>
+              <span><a href="https://sheets.new">sheets.new</a>, then <i>Extensions → Apps Script</i>.</span>
+            </li>
+            <li>
+              <b>Paste three files and run <code>setup</code></b>
+              <span>It creates the Records, Dropdowns and Instalments tabs with examples, and two private keys.</span>
+            </li>
+            <li>
+              <b>Deploy as a web app</b>
+              <span><i>Deploy → New deployment → Web app</i>. Paste the URL into the dialog that opens.</span>
+            </li>
+            <li>
+              <b>Copy the Dashboard link</b>
+              <span>One click in <i>Finance → Connection details</i>, then paste it into the dashboard.</span>
+            </li>
+          </ol>
+          <div class="cta">
+            <a class="btn btn-primary" href="https://github.com/virajchikhale/finance-dashboard-ui/blob/main/docs/apps-script.md">Read the setup guide</a>
+            <a class="btn" href="https://github.com/virajchikhale/finance-dashboard-ui/blob/main/docs/shortcut.md">Add the iPhone Shortcut</a>
+          </div>
+        </div>
+        <figure class="shot shot-dialog">
+          <img src="img/dialog.png" width="560" height="521" loading="lazy" alt="The Connection details dialog inside Google Sheets, with Copy buttons for the Dashboard link, web app URL and keys.">
+          <figcaption>The dialog in your sheet. Keys shown are examples.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="privacy" class="section alt">
+      <div class="wrap">
+        <h2>Private by design</h2>
+        <div class="features">
+          <article>
+            <h3>Your data stays in your sheet</h3>
+            <p>The dashboard is a static page with no backend. Your browser fetches from your own Apps Script, and nothing is sent anywhere else.</p>
+          </article>
+          <article>
+            <h3>Two keys, two jobs</h3>
+            <p>The dashboard's key can read but not write. The Shortcut's key can add rows but cannot read them. A leak of one does not give away the other.</p>
+          </article>
+          <article>
+            <h3>The script sees one file</h3>
+            <p>It asks only for access to the spreadsheet it is attached to. It cannot open anything else in your Drive.</p>
+          </article>
+          <article>
+            <h3>Keys never sit in a cell</h3>
+            <p>They live in the script's settings and appear only in the dialog, so sharing the sheet as view-only does not share them.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section end">
+      <div class="wrap">
+        <h2>Know where your money goes.</h2>
+        <p class="sub">About 15 minutes from an empty sheet to your first chart.</p>
+        <div class="cta center">
+          <a class="btn btn-primary" href="https://github.com/virajchikhale/finance-dashboard-ui#setup-roadmap">Get started</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <span>Finance Dashboard by <a href="https://github.com/virajchikhale">virajchikhale</a></span>
+      <span><a href="https://github.com/virajchikhale/finance-dashboard-ui">GitHub</a> · <a href="https://github.com/virajchikhale/finance-dashboard-ui/blob/main/docs/security.md">Security</a> · <a href="https://github.com/virajchikhale/finance-dashboard-ui/blob/main/docs/troubleshooting.md">Help</a></span>
+    </div>
+  </footer>
+</body>
+</html>
