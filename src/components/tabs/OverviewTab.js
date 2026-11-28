@@ -122,7 +122,7 @@ const OverviewTab = ({ today, month, worth, periodLabel, totals, monthly, catego
   return (
     <>
       {/* 1. This month at a glance (not affected by filters) */}
-      <section className="section">
+      <section className="section" data-tour="month">
         <div className="section-head">
           <h2 className="section-title">{monthLabel(month.key)}</h2>
           <span className="card-sub">Day {month.day} of {month.daysInMonth}</span>
@@ -154,7 +154,7 @@ const OverviewTab = ({ today, month, worth, periodLabel, totals, monthly, catego
       </section>
 
       {/* 2. Net worth: what you hold, minus what you owe, plus friends' balance */}
-      <section className="section">
+      <section className="section" data-tour="worth">
         <div className="grid grid-wide align-start">
           <div className="card">
             <div className="card-head">

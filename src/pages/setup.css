@@ -1,0 +1,99 @@
+/* Setup tour (/setup): shared look in money.css, layout here. Classes are st- prefixed. */
+.st { min-height: 100vh; }
+.st-top-right { display: flex; align-items: center; gap: 16px; }
+.st-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1200px; margin: 0 auto; padding: 18px 32px; }
+
+.st-layout { display: grid; grid-template-columns: 300px 1fr; gap: 48px; max-width: 1200px; margin: 0 auto; padding: 18px 32px 80px; align-items: start; }
+
+/* rail: a receipt of steps */
+.st-rail { position: sticky; top: 18px; }
+.st-receipt { width: 100%; transform: rotate(-1.2deg); }
+.st-receipt ol { list-style: none; margin: 0; padding: 0; }
+.st-step { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: baseline; width: 100%; padding: 5px 4px; margin: 0 -4px;
+  border: 0; background: none; color: var(--x-ink); font: inherit; text-align: left; cursor: pointer; }
+.st-step:hover .st-step-title { text-decoration: underline; text-underline-offset: 3px; }
+.st-step-n { font-weight: 700; }
+.st-step-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-step-time { font-size: 11px; color: var(--x-muted); }
+.st-step[aria-current="step"] { background: var(--x-ink); color: #fbfaf7; }
+.st-step[aria-current="step"] .st-step-time { color: #c9c5bd; }
+.st-meter { height: 10px; border: 1.5px solid var(--x-ink); margin: 12px 0 10px; }
+.st-meter span { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--x-ink) 0 4px, transparent 4px 6px); transition: width .4s ease; }
+.st-stamp { bottom: 22px; right: 12px; font-size: 15px; }
+.st-coin { position: absolute; right: -20px; bottom: -26px; color: var(--x-ink); transform: rotate(14deg); }
+
+/* card */
+.st-main { min-width: 0; }
+.st-card { position: relative; background: var(--x-card); border: 2px solid var(--x-ink); box-shadow: 10px 10px 0 var(--x-ink); padding: 34px 40px 28px; overflow: hidden; }
+.st-num { position: absolute; right: 18px; top: -18px; font-family: var(--x-display); font-weight: 800; font-size: 170px; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--x-ink) 16%, transparent); pointer-events: none; user-select: none; }
+.st-kicker { position: relative; }
+.st-title { position: relative; margin: 14px 0 22px; font-size: clamp(36px, 4.6vw, 60px); outline: none; max-width: 14ch; }
+.st-body { position: relative; padding-top: 22px; font-size: 16px; line-height: 1.65; color: var(--x-ink-2); }
+.st-body p { margin: 0 0 16px; }
+.st-body b { color: var(--x-ink); font-weight: 650; }
+.st-body code { font-family: var(--x-mono); font-size: 0.88em; background: var(--x-paper-2); padding: 1px 5px; }
+.st-small { font-size: 13px; color: var(--x-muted); margin-top: 18px !important; }
+
+.st-list { margin: 0 0 22px; padding: 0; list-style: none; counter-reset: st; border-top: 1px solid var(--x-rule); }
+.st-list li { counter-increment: st; position: relative; padding: 12px 0 12px 40px; border-bottom: 1px solid var(--x-rule); }
+.st-list li::before { content: counter(st, decimal-leading-zero); position: absolute; left: 0; top: 12px; font: 600 12px/1.9 var(--x-mono); letter-spacing: .06em; color: var(--x-ink); }
+
+.st-path { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; vertical-align: baseline; }
+.st-path b { font: 600 0.82em var(--x-mono); letter-spacing: .02em; padding: 2px 7px; border: 1.5px solid var(--x-ink); background: var(--x-paper); color: var(--x-ink); }
+.st-arrow { color: var(--x-ink); font-size: 0.9em; }
+
+.st-note { padding: 14px 16px; border: 1.5px dashed var(--x-ink); font-size: 15px; margin: 0 0 16px; color: var(--x-ink-2); }
+.st-note .x-label { display: block; margin-bottom: 6px; color: var(--x-ink); }
+.st-note-bad { border-style: solid; border-width: 1.5px 1.5px 1.5px 8px; color: var(--x-ink); background: var(--x-paper); }
+.st-note-ok { border: 0; background: var(--x-ink); color: var(--x-paper); }
+.st-note-ok .x-label, .st-note-ok b { color: var(--x-paper); }
+
+/* script files */
+.st-file { border: 1.5px solid var(--x-ink); margin: 0 0 14px; background: var(--x-paper); }
+.st-file-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; }
+.st-file-name { display: flex; align-items: center; gap: 8px; font: 700 14px var(--x-mono); color: var(--x-ink); }
+.st-file-name .icon { width: 16px; height: 16px; }
+.st-file-where { font-size: 13px; color: var(--x-muted); margin-top: 3px; }
+.st-file .x-btn { flex: none; font-size: 13px; }
+.st-file .x-btn-label { padding: 10px 14px; }
+.st-code { border-top: 1.5px solid var(--x-ink); }
+.st-code summary { cursor: pointer; padding: 9px 16px; font: 600 12px var(--x-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--x-ink); }
+.st-code pre { margin: 0; max-height: 280px; overflow: auto; padding: 14px 16px; font: 12px/1.55 var(--x-mono); background: var(--x-band); color: var(--x-band-text); }
+/* the code inside the block must not pick up the inline-code style above */
+.st-body .st-code code { background: none; padding: 0; font: inherit; color: inherit; }
+
+/* connect */
+.st-connect { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin: 0 0 16px; }
+.st-connect .field { display: grid; gap: 6px; margin: 0; }
+.st-connect .field-label { font: 600 12px var(--x-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--x-ink); }
+.st-connect .input { height: 48px; width: 100%; padding: 0 14px; border: 1.5px solid var(--x-ink); border-radius: 0; background: var(--x-paper);
+  color: var(--x-ink); font: 14px var(--x-mono); box-shadow: none; }
+.st-connect .input:focus { outline: 2px solid var(--x-ink); outline-offset: 2px; }
+.st-connect .input.invalid { border-width: 1.5px 1.5px 1.5px 8px; }
+.st-connect .x-btn-label { padding-block: 15px; }
+
+.st-nav { position: relative; display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; padding-top: 22px; border-top: 1.5px solid var(--x-ink); }
+.st-help { font: 12px var(--x-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--x-muted); text-align: center; margin: 26px 0 0; }
+.st-help a, .st a:not(.x-btn):not(.x-tag) { color: var(--x-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .st-layout { grid-template-columns: 1fr; gap: 22px; padding: 0 16px 60px; }
+  .st-top { padding: 14px 16px; }
+  .st-rail { position: static; }
+  .st-receipt { transform: none; }
+  .st-step-time { display: none; }
+  .st-coin { display: none; }
+  .st-card { padding: 26px 20px 22px; box-shadow: 6px 6px 0 var(--x-ink); }
+  .st-num { font-size: 110px; top: -8px; }
+  .st-connect { grid-template-columns: 1fr; }
+  .st-file-head { flex-direction: column; align-items: stretch; }
+  .st-nav { flex-wrap: wrap; }
+}
+/* phones: the receipt shrinks to a one-line progress strip */
+@media (max-width: 560px) {
+  .st-receipt ol, .st-receipt .x-receipt-rule, .st-receipt .x-receipt-total, .st-receipt .x-receipt-foot, .st-receipt .x-receipt-barcode, .st-stamp { display: none; }
+  .st-receipt { padding: 14px 16px 16px; }
+  .st-meter { margin: 10px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .st-meter span { transition: none; } }

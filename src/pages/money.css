@@ -1,0 +1,113 @@
+/* Shared black-and-white look for the landing and setup pages (not the dashboard).
+   Paper and ink only; one display face (Fraunces, self-hosted) and the system monospace for labels. */
+.x {
+  --x-paper: #f1eee9;
+  --x-paper-2: #e7e3db;
+  --x-ink: #0b0b0b;
+  --x-ink-2: #3b3935;
+  --x-muted: #75716a;
+  --x-rule: rgba(11, 11, 11, 0.16);
+  --x-card: #fbfaf7;
+  --x-band: #0b0b0b;          /* the black sections and ticker */
+  --x-band-text: #f1eee9;
+  --x-band-muted: #b9b5ad;
+  --x-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --x-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+  background: var(--x-paper);
+  color: var(--x-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* dark: chosen with the toggle, or the system unless light was chosen */
+:root[data-theme="dark"] .x {
+  --x-paper: #0b0b0b; --x-paper-2: #161514; --x-card: #151514; --x-ink: #f1eee9; --x-ink-2: #c9c5bd; --x-muted: #8f8b83;
+  --x-rule: rgba(241, 238, 233, 0.16); --x-band: #1c1b19; color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .x {
+    --x-paper: #0b0b0b; --x-paper-2: #161514; --x-card: #151514; --x-ink: #f1eee9; --x-ink-2: #c9c5bd; --x-muted: #8f8b83;
+    --x-rule: rgba(241, 238, 233, 0.16); --x-band: #1c1b19; color-scheme: dark;
+  }
+}
+.x ::selection { background: var(--x-ink); color: var(--x-paper); }
+.x :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.x-display { font-family: var(--x-display); font-weight: 760; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.9;
+  font-variation-settings: "SOFT" 30, "WONK" 1; margin: 0; }
+.x-label { margin: 0; font: 600 12px/1.4 var(--x-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--x-ink-2); }
+.x-rule { height: 1px; background: var(--x-rule); }
+
+/* ■ LABEL links */
+.x-sq { display: inline-block; width: 7px; height: 7px; background: currentColor; margin-right: 8px; flex: none; }
+.x-tag { display: inline-flex; align-items: center; font: 600 13px var(--x-mono); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--x-ink); text-decoration: none; }
+.x-tag:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* light/dark toggle in the top bars */
+.x-theme { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1.5px solid var(--x-ink); background: transparent; color: var(--x-ink); cursor: pointer; }
+.x-theme:hover { background: var(--x-ink); color: var(--x-paper); }
+.x-theme .icon { width: 16px; height: 16px; }
+
+/* buttons: label block + arrow block, square corners */
+.x-btn { display: inline-flex; align-items: stretch; gap: 3px; text-decoration: none; color: var(--x-paper); font: 650 15px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer; border: 0; padding: 0; background: none; }
+.x-btn-label, .x-btn-arrow { display: inline-flex; align-items: center; background: var(--x-ink); border: 1.5px solid var(--x-ink); transition: background .15s, color .15s; }
+.x-btn-label { padding: 13px 18px 13px 16px; }
+.x-btn-label .x-sq { margin-right: 10px; }
+.x-btn-arrow { padding: 0 13px; font-size: 16px; }
+.x-btn:hover .x-btn-label, .x-btn:hover .x-btn-arrow { background: var(--x-paper); color: var(--x-ink); }
+.x-btn:active { transform: translateY(1px); }
+.x-btn:disabled { opacity: .45; cursor: default; }
+.x-btn:disabled .x-btn-label { background: var(--x-ink); color: var(--x-paper); }
+.x-btn-ghost .x-btn-label { background: transparent; color: var(--x-ink); }
+.x-btn-ghost:hover .x-btn-label { background: var(--x-ink); color: var(--x-paper); }
+.x-btn-light .x-btn-label, .x-btn-light .x-btn-arrow { background: var(--x-paper); color: var(--x-ink); border-color: var(--x-paper); }
+.x-dark .x-btn-label, .x-dark .x-btn-arrow { background: var(--x-band-text); color: var(--x-band); border-color: var(--x-band-text); }
+
+/* black sections, with ruler ticks down both edges */
+.x-dark { background: var(--x-band); color: var(--x-band-text); position: relative; }
+.x-dark .x-label { color: var(--x-band-muted); }
+.x-dark .x-rule { background: rgba(241, 238, 233, 0.2); }
+.x-ruler { position: absolute; top: 0; bottom: 0; width: 22px; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(241, 238, 233, .35) 0 1px, transparent 1px 14px); }
+.x-ruler::after { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(241, 238, 233, .6) 0 1px, transparent 1px 70px); }
+.x-ruler-l { left: 0; clip-path: inset(0 8px 0 0); }
+.x-ruler-r { right: 0; clip-path: inset(0 0 0 8px); }
+
+/* reveal on scroll */
+.x-rv { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+.x-rv.x-in { opacity: 1; transform: none; }
+
+/* receipt */
+.x-receipt { --x-ink: #0b0b0b; --x-muted: #75716a; --x-paper: #fbfaf7; /* a receipt stays paper-white in dark mode */
+  position: relative; width: 300px; padding: 22px 22px 30px; background: #fbfaf7; color: var(--x-ink);
+  font: 13px/1.55 var(--x-mono); letter-spacing: .02em; box-shadow: 0 1px 0 var(--x-rule), 0 24px 40px -24px rgba(0, 0, 0, .35);
+  /* torn top and bottom edges */
+  -webkit-mask: linear-gradient(#000 0 0) 0 7px / 100% calc(100% - 14px) no-repeat,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 90deg, #0000 91deg) top / 14px 7px repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 90deg, #0000 91deg) bottom / 14px 7px repeat-x;
+  mask: linear-gradient(#000 0 0) 0 7px / 100% calc(100% - 14px) no-repeat,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 90deg, #0000 91deg) top / 14px 7px repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 90deg, #0000 91deg) bottom / 14px 7px repeat-x; }
+.x-receipt-head { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .12em; }
+.x-receipt-rule { border-top: 1.5px dashed var(--x-ink); margin: 10px 0; opacity: .55; }
+.x-receipt-line { display: flex; justify-content: space-between; gap: 12px; }
+.x-receipt-line span:first-child { white-space: nowrap; overflow: hidden; }
+.x-receipt-line span:first-child::after { content: " ................................................"; color: var(--x-muted); }
+.x-receipt-line span:last-child { flex: none; font-variant-numeric: tabular-nums; }
+.x-receipt-total { font-weight: 800; font-size: 15px; }
+.x-receipt-total span:first-child::after { content: ""; }
+.x-receipt-barcode { height: 34px; margin: 16px 0 8px;
+  background: repeating-linear-gradient(90deg, var(--x-ink) 0 2px, transparent 2px 4px, var(--x-ink) 4px 5px, transparent 5px 8px, var(--x-ink) 8px 11px, transparent 11px 12px); }
+.x-receipt-foot { font-size: 10px; letter-spacing: .14em; text-align: center; color: var(--x-muted); }
+
+/* rubber stamp */
+.x-stamp { position: absolute; right: 18px; bottom: 30px; transform: rotate(-14deg); padding: 6px 12px; border: 3px solid var(--x-ink);
+  border-radius: 4px; font: 800 17px/1 var(--x-display); text-transform: uppercase; letter-spacing: .06em; color: var(--x-ink);
+  background: #fbfaf7; box-shadow: inset 0 0 0 2px #fbfaf7, inset 0 0 0 3.5px var(--x-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .x-rv { opacity: 1; transform: none; transition: none; }
+}

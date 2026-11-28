@@ -6,9 +6,10 @@ import { renderHook } from '@testing-library/react';
 
 beforeEach(() => localStorage.clear());
 
-test('first visit shows the setup screen', () => {
+test('the dashboard sends a first-time visitor to the guided setup', () => {
+  window.history.pushState({}, '', '/app');
   render(<App />);
-  expect(screen.getByText(/welcome to your dashboard/i)).toBeInTheDocument();
+  expect(window.location.pathname).toBe('/setup');
 });
 
 describe('isValidScriptUrl', () => {
