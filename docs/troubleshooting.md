@@ -8,7 +8,7 @@
 | Dashboard loads but is empty | The tab is not named exactly `Records`, or the `Date` column has no real dates. |
 | Changes to `Code.gs` have no effect | The deployment still runs the old version. Deploy → Manage deployments → Edit → **New version**. |
 | The URL changed after redeploying | You used *New deployment* instead of editing the existing one. Update the dashboard and Shortcut, or delete the new deployment and edit the old one. |
-| Shortcut: *Could not load lists: Unauthorized* | The Shortcut has an old or wrong key. Rebuild it with the current `WRITE_KEY` ([shortcut.md](shortcut.md)). |
+| Shortcut: *That link did not work. Unauthorized* | The saved link has an old or wrong key. Tap **Paste a new link** and paste the Shortcut link from **pai² → Connection details** ([shortcut.md](shortcut.md)). |
 | Shortcut: *Unknown category / account / friend* | The value is not in `Dropdowns`, or the category is in the list for another type (Debit uses `Category`, Credit `Credit Category`, Owes / Owed `Friend Category`). Add it there; the Shortcut shows it next time. |
 | Shortcut asks no category for Credit / Owes / Owed | `Credit Category` or `Friend Category` is missing from `Dropdowns` (check the header spelling) or is empty. |
 | Shortcut: *category is required for Debit* | You picked no category for a Debit. Choose one (or `Other`). |

@@ -107,7 +107,7 @@ const ConnectStep = ({ onConnected }) => {
 
   return (
     <>
-      <p>In your sheet, open <Path>Finance → Connection details</Path> and press <b>Copy</b> next to the <b>Dashboard link</b>. Paste it here.</p>
+      <p>In your sheet, open <Path>pai² → Connection details</Path> and press <b>Copy</b> next to the <b>Dashboard link</b>. Paste it here.</p>
       <form className="st-connect" onSubmit={test}>
         <label className="field">
           <span className="field-label">Dashboard link</span>
@@ -170,7 +170,7 @@ const StepBody = ({ id, onConnected }) => {
             <li>In the editor toolbar, choose <b>setup</b> in the function list, then click <b>Run</b>.</li>
             <li>Google asks for permission: <b>Review permissions</b> → pick your account.</li>
             <li>You will see <i>"Google hasn't verified this app"</i>. That is expected for your own script: click <b>Advanced</b> → <b>Go to … (unsafe)</b> → <b>Allow</b>.</li>
-            <li>Switch back to the sheet and <b>reload it</b>. You now have <i>Records</i>, <i>Dropdowns</i>, <i>Instalments</i> and <i>Setup</i> tabs, and a <b>Finance</b> menu.</li>
+            <li>Switch back to the sheet and <b>reload it</b>. You now have <i>Records</i>, <i>Dropdowns</i>, <i>Instalments</i> and <i>Setup</i> tabs, and a <b>pai²</b> menu.</li>
           </ol>
           <div className="st-note">
             <span className="x-label">■ What you are allowing</span> the script can read and change <i>this one spreadsheet</i> and show its own dialog in it. It cannot open your other files, email or anything else in your account.
@@ -185,7 +185,7 @@ const StepBody = ({ id, onConnected }) => {
             <li>In the editor: <Path>Deploy → New deployment</Path>. Click the gear next to <i>Select type</i> and choose <b>Web app</b>.</li>
             <li>Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then <b>Deploy</b>.</li>
             <li>Copy the <b>Web app URL</b> (it ends in <code>/exec</code>).</li>
-            <li>In the sheet: <Path>Finance → Connection details</Path>, paste the URL and click <b>Save</b>.</li>
+            <li>In the sheet: <Path>pai² → Connection details</Path>, paste the URL and click <b>Save</b>.</li>
           </ol>
           <div className="st-note">
             <span className="x-label">■ “Anyone” sounds open. It is not.</span> Anyone can reach the address, and every request without your key is refused. Your keys never leave your sheet's dialog unless you copy them.
@@ -199,8 +199,9 @@ const StepBody = ({ id, onConnected }) => {
         <>
           <p>Log an expense in about five seconds with an Apple Shortcut: amount, category, account, done. It goes straight into your sheet.</p>
           <ol className="st-list">
-            <li>From <Path>Finance → Connection details</Path> you need the <b>Web app URL</b> and the <b>WRITE_KEY</b>. That key can add rows but cannot read them.</li>
-            <li>Build the Shortcut on a Mac with one command, then AirDrop it to your iPhone.</li>
+            <li>Install the <b>Add Expense</b> Shortcut on your iPhone.</li>
+            <li>Run it once. It asks for your <b>Shortcut link</b>: copy it from <Path>pai² → Connection details</Path> and paste it. It is checked, then remembered.</li>
+            <li>Link stops working, say after new keys? The Shortcut tells you and asks for the new one. No editing the Shortcut.</li>
           </ol>
           <InkButton ghost href={`${REPO}/blob/main/docs/shortcut.md`} target="_blank" rel="noopener noreferrer">Shortcut guide</InkButton>
           <p className="st-small">No iPhone? Type rows straight into the Records tab: the dashboard reads them the same way.</p>

@@ -28,7 +28,7 @@
   </head>
   <body>
     <? if (!d.keysOk) { ?>
-      <div class="note bad">The keys are missing or invalid. Close this and run <b>Finance → Set up / repair sheet</b>.</div>
+      <div class="note bad">The keys are missing or invalid. Close this and run <b>pai² → Set up / repair sheet</b>.</div>
     <? } ?>
 
     <? if (!d.url) { ?>
@@ -55,7 +55,14 @@
         </div>
       </div>
       <div class="field">
-        <div class="label">Web app URL <span>for the Shortcut</span></div>
+        <div class="label">Shortcut link <span>URL + WRITE_KEY: the iPhone Shortcut asks for it on its first run</span></div>
+        <div class="row">
+          <input id="shortcut" readonly value="<?= d.shortcutLink ?>">
+          <button onclick="copy('shortcut', this)">Copy</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label">Web app URL <span>on its own</span></div>
         <div class="row">
           <input id="url" readonly value="<?= d.url ?>">
           <button onclick="copy('url', this)">Copy</button>
@@ -64,7 +71,7 @@
     <? } ?>
 
     <div class="field">
-      <div class="label">WRITE_KEY <span>for the Shortcut: adds rows, cannot read them</span></div>
+      <div class="label">WRITE_KEY <span>already in the Shortcut link: adds rows, cannot read them</span></div>
       <div class="row">
         <input id="writeKey" readonly value="<?= d.writeKey ?>">
         <button onclick="copy('writeKey', this)">Copy</button>
@@ -85,7 +92,7 @@
 
     <hr>
     <p class="muted">Treat these like passwords. They are shown only here, never written into the sheet, so sharing the
-      spreadsheet with someone as a viewer does not share them. If one leaks, use <b>Finance → New keys</b>.</p>
+      spreadsheet with someone as a viewer does not share them. If one leaks, use <b>pai² → New keys</b>.</p>
 
     <script>
       function copy(id, btn) {
