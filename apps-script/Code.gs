@@ -307,7 +307,7 @@ function validateEntry_(p, lists) {
 }
 
 // ── one-click setup ──────────────────────────────────────────────────────────
-// Run `setup` once from the editor (or Finance → Set up from the sheet menu). It:
+// Run `setup` once from the editor (or pai² → Set up from the sheet menu). It:
 //   - creates any missing Records / Dropdowns / Instalments tab, with headers and example rows
 //   - creates READ_KEY and WRITE_KEY if they are not set yet (existing keys are kept)
 //   - writes a Setup tab with the web app URL and the steps (never the keys)
@@ -431,19 +431,19 @@ function writeSetupTab_(ss, url) {
   let sheet = ss.getSheetByName(SETUP_SHEET);
   if (!sheet) sheet = ss.insertSheet(SETUP_SHEET, 0);
   const rows = [
-    ['Finance dashboard setup', ''],
-    ['The keys are not stored on this tab. Finance → Connection details shows them, with Copy buttons.', ''],
+    ['pai² setup', ''],
+    ['The keys are not stored on this tab. pai² → Connection details shows them, with Copy buttons.', ''],
     ['', ''],
     ['Web app URL', url],
     ['', ''],
     ['Steps', ''],
-    ['1. Tabs and keys', 'Done. Run Finance → Set up again any time: existing tabs, keys and this URL are kept.'],
+    ['1. Tabs and keys', 'Done. Run pai² → Set up again any time: existing tabs, keys and this URL are kept.'],
     ['2. Deploy', 'Extensions → Apps Script → Deploy → New deployment → Web app. Execute as: Me, Who has access: Anyone → Deploy.'],
-    ['3. URL', `Paste the Web app URL (ends in /exec) into ${SETUP_URL_CELL}, or into Finance → Connection details.`],
-    ['4. Dashboard', 'Finance → Connection details → copy the Dashboard link and paste it into the dashboard.'],
-    ['5. Shortcut (optional)', 'python3 shortcut/make_shortcut.py, then give it the Web app URL and the WRITE_KEY from the same dialog.'],
+    ['3. URL', `Paste the Web app URL (ends in /exec) into ${SETUP_URL_CELL}, or into pai² → Connection details.`],
+    ['4. Dashboard', 'pai² → Connection details → copy the Dashboard link and paste it into the dashboard.'],
+    ['5. Shortcut (optional)', 'Install the Add Expense Shortcut, run it once and paste the Shortcut link from pai² → Connection details.'],
     ['', ''],
-    ['New keys', 'Finance → New keys. The old ones stop working at once: reconnect the dashboard and rebuild the Shortcut.'],
+    ['New keys', 'pai² → New keys. The old ones stop working at once: reconnect the dashboard, and paste the new Shortcut link when the Shortcut asks.'],
   ];
   sheet.clear();
   sheet.getRange(1, 1, rows.length, 2).setValues(rows);
@@ -461,7 +461,7 @@ function showDialogOrToast_(ss, message) {
   try {
     showConnectionDetails();
   } catch (err) {
-    ss.toast(`${message} Open Finance → Connection details in the sheet for the keys and links.`, 'Finance setup', 15);
+    ss.toast(`${message} Open pai² → Connection details in the sheet for the keys and links.`, 'pai² setup', 15);
   }
 }
 
@@ -511,16 +511,17 @@ function connectionDetails_() {
     writeKey,
     keysOk: keysValid_(readKey, writeKey),
     dashboardLink: url ? `${url}?key=${readKey}` : '',
+    shortcutLink: url ? `${url}?key=${writeKey}` : '', // pasted into the Shortcut on its first run
     testLink: url ? `${url}?key=${writeKey}&action=lists` : '',
   };
 }
 
-/** Finance → Connection details: the URL, both keys and the Dashboard link, each with a Copy button. */
+/** pai² → Connection details: the URL, both keys and the Dashboard link, each with a Copy button. */
 function showConnectionDetails() {
   const ui = SpreadsheetApp.getUi(); // throws when run from the editor
   const tpl = HtmlService.createTemplateFromFile('Connection');
   tpl.d = connectionDetails_();
-  ui.showModalDialog(tpl.evaluate().setWidth(520).setHeight(560), 'Connect your finance dashboard');
+  ui.showModalDialog(tpl.evaluate().setWidth(520).setHeight(640), 'Connect pai²');
 }
 
 /** Called from the dialog when the URL is pasted there. Saves it to the Setup tab. */
@@ -535,7 +536,7 @@ function saveWebAppUrl(url) {
 }
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Finance')
+  SpreadsheetApp.getUi().createMenu('pai²')
     .addItem('Connection details', 'showConnectionDetails')
     .addItem('Set up / repair sheet', 'setup')
     .addSeparator()

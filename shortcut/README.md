@@ -1,6 +1,6 @@
 # Shortcut files
 
-- `add-expense.plist`: the "Add Expense" Apple Shortcut as readable XML, with `YOUR_WEB_APP_URL` and `YOUR_WRITE_KEY` as placeholders.
-- `make_shortcut.py`: fills in your URL and WRITE_KEY and writes the file to sign.
+- `add-expense.plist`: the "Add Expense" Apple Shortcut as readable XML. It holds no URL or key: it asks for your Shortcut link on its first run.
+- `make_shortcut.py`: writes the file to sign (and refuses if a key slipped into the plist).
 
 Setup, signing and editing: [docs/shortcut.md](../docs/shortcut.md).

@@ -9,10 +9,10 @@ export const checkDashboardLink = async (link, fetchImpl = fetch) => {
   }
   const parsed = new URL(url);
   if (/\/dev$/.test(parsed.pathname)) {
-    return { ok: false, kind: 'dev', message: 'This is the test link (it ends in /dev) and only works inside the editor. Use the Web app URL that ends in /exec: copy the Dashboard link from Finance → Connection details.' };
+    return { ok: false, kind: 'dev', message: 'This is the test link (it ends in /dev) and only works inside the editor. Use the Web app URL that ends in /exec: copy the Dashboard link from pai² → Connection details.' };
   }
   if (!parsed.searchParams.get('key')) {
-    return { ok: false, kind: 'nokey', message: 'The link has no key. Copy the Dashboard link (not the plain Web app URL) from Finance → Connection details in your sheet.' };
+    return { ok: false, kind: 'nokey', message: 'The link has no key. Copy the Dashboard link (not the plain Web app URL) from pai² → Connection details in your sheet.' };
   }
 
   let res;

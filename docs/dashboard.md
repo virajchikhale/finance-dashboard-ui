@@ -35,7 +35,7 @@ To open it on your phone, use a hosted copy over HTTPS, or the Docker one throug
 
 ## Connect your sheet
 
-Open `/setup` and go to **Connect the dashboard**, or follow the whole guide from step 1. Paste the **Dashboard link** from **Finance → Connection details** in your sheet:
+Open `/setup` and go to **Connect the dashboard**, or follow the whole guide from step 1. Paste the **Dashboard link** from **pai² → Connection details** in your sheet:
 
 ```
 https://script.google.com/macros/s/<id>/exec?key=<READ_KEY>

@@ -17,13 +17,13 @@ The manifest asks for two permissions: **this one spreadsheet** (`spreadsheets.c
 1. In the editor, pick **`setup`** in the function list at the top and click **Run**.
 2. Authorise. Google lists the two permissions above; the second reads *display and run third-party web content in prompts and sidebars*, which is this script's own dialog. If it warns that the app isn't verified, choose **Advanced → Go to … (unsafe)**: it is your own script.
 3. Back in the sheet: any missing `Records`, `Dropdowns` or `Instalments` tab now exists with example rows (tabs that were already there are not touched), `READ_KEY` and `WRITE_KEY` are created, and a **Setup** tab holds the web app URL and the steps.
-4. Reload the sheet. A **Finance** menu appears:
+4. Reload the sheet. A **pai²** menu appears:
 
 | Menu item | Does |
 |---|---|
 | Connection details | opens a dialog with the Dashboard link, the web app URL and both keys, each with a **Copy** button |
 | Set up / repair sheet | the same as running `setup`, then opens the dialog. Safe to repeat: keeps tabs, keys and the URL. |
-| New keys | replaces both keys (asks first). Reconnect the dashboard and rebuild the Shortcut afterwards. |
+| New keys | replaces both keys (asks first). Reconnect the dashboard afterwards; the Shortcut asks for its new link by itself. |
 
 | Key | Used by | Can do |
 |---|---|---|
@@ -39,7 +39,7 @@ Prefer to make the keys yourself? Add `READ_KEY` and `WRITE_KEY` under **Script 
 1. **Deploy → New deployment → Select type: Web app**.
 2. **Execute as: Me**, **Who has access: Anyone**. (Anyone can reach the URL; only requests with a key get an answer.)
 3. **Deploy**, then copy the **Web app URL** (ends in `/exec`).
-4. In the sheet, **Finance → Connection details**, paste the URL and **Save** (or paste it into cell **B4** of the Setup tab).
+4. In the sheet, **pai² → Connection details**, paste the URL and **Save** (or paste it into cell **B4** of the Setup tab).
 
 The dialog now shows the **Dashboard link** (`<URL>?key=<READ_KEY>`), ready to paste into the dashboard, and two test links. Open them: you should see JSON.
 
@@ -64,10 +64,10 @@ Paste the new code (and `Connection.html` if it changed), then **Deploy → Mana
 
 ## Changing a key
 
-Use **Finance → New keys**, or edit the property under **Project Settings → Script properties** (the dialog shows the new value). Either applies immediately, no redeploy needed. Then update whatever used the old key:
+Use **pai² → New keys**, or edit the property under **Project Settings → Script properties** (the dialog shows the new value). Either applies immediately, no redeploy needed. Then update whatever used the old key:
 
 - `READ_KEY` → in the dashboard, **Settings → Disconnect sheet** and connect again with the new URL.
-- `WRITE_KEY` → rebuild and reinstall the Shortcut ([shortcut.md](shortcut.md)).
+- `WRITE_KEY` → run the Shortcut: it says the link failed, tap **Paste a new link** and paste the new Shortcut link ([shortcut.md](shortcut.md)).
 
 Endpoint and field details: [api.md](api.md).
 

@@ -372,7 +372,7 @@ describe('Code.gs setup', () => {
     book.Setup.getRange('B4').setValue(EXEC);
     ctx.setup();
     expect(cell(book.Setup, 'B4')).toBe(EXEC);
-    expect(shown[1]).toMatchObject({ url: EXEC, dashboardLink: `${EXEC}?key=${READ}`, testLink: `${EXEC}?key=${KEY}&action=lists` });
+    expect(shown[1]).toMatchObject({ url: EXEC, dashboardLink: `${EXEC}?key=${READ}`, shortcutLink: `${EXEC}?key=${KEY}`, testLink: `${EXEC}?key=${KEY}&action=lists` });
   });
 
   test('uses the deployed /exec URL but not the /dev test URL', () => {
