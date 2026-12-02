@@ -375,13 +375,25 @@ describe('Code.gs setup', () => {
     expect(shown[1]).toMatchObject({ url: EXEC, dashboardLink: `${EXEC}?key=${READ}`, shortcutLink: `${EXEC}?key=${KEY}`, testLink: `${EXEC}?key=${KEY}&action=lists` });
   });
 
-  test('uses the deployed /exec URL but not the /dev test URL', () => {
-    const live = loadBook({ url: EXEC });
-    live.ctx.setup();
-    expect(cell(live.book.Setup, 'B4')).toBe(EXEC);
-    const dev = loadBook({ url: 'https://script.google.com/macros/s/x/dev' });
-    dev.ctx.setup();
-    expect(cell(dev.book.Setup, 'B4')).toBe('');
+  test('only trusts the pasted URL: getUrl() can name a different deployment', () => {
+    const other = 'https://script.google.com/macros/s/NOT-THE-DEPLOYMENT/exec';
+    const { ctx, book, shown } = loadBook({ url: other });
+    ctx.setup();
+    expect(cell(book.Setup, 'B4')).toBe('');
+    expect(shown[0].url).toBe('');
+    ctx.saveWebAppUrl(EXEC);
+    ctx.setup();
+    expect(cell(book.Setup, 'B4')).toBe(EXEC);
+    expect(shown[shown.length - 1].dashboardLink).toBe(`${EXEC}?key=${shown[0].readKey}`);
+  });
+
+  test('a new URL replaces the old one', () => {
+    const { ctx, book } = loadBook();
+    ctx.setup();
+    ctx.saveWebAppUrl(EXEC);
+    const next = 'https://script.google.com/macros/s/AKfy-new_456/exec';
+    expect(ctx.saveWebAppUrl(next).url).toBe(next);
+    expect(cell(book.Setup, 'B4')).toBe(next);
   });
 
   test('the dialog saves a pasted URL, and refuses anything that is not a web app URL', () => {

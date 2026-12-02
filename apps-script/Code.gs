@@ -369,17 +369,6 @@ function ensureKeys_(rotate) {
   return { read, write };
 }
 
-// The /exec URL of the web app, or '' when it is not deployed yet. Run from the editor,
-// getUrl() can return the /dev test URL instead; that one only works for you, so it is ignored.
-function serviceUrl_() {
-  try {
-    const url = ScriptApp.getService().getUrl() || '';
-    return /\/exec$/.test(url) ? url : '';
-  } catch (err) {
-    return '';
-  }
-}
-
 function dateFromTemplate_(v) {
   const m = typeof v === 'string' && v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : v;
@@ -417,10 +406,10 @@ function addRecordsValidation_(sheet, rows) {
 // (Google Workspace accounts get /a/macros/<domain>/s/<id>/exec)
 const EXEC_URL = /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
 
-// The URL from Google if it reports the deployed one, else the one pasted into the Setup tab (or dialog)
+// The web app URL pasted into the Setup tab (or the dialog), or '' before it is deployed.
+// ScriptApp.getService().getUrl() is not used: for a script bound to a sheet it often returns the /dev URL
+// or an ID that is not the deployment's, so only the URL copied from Deploy → Manage deployments is trusted.
 function webAppUrl_(ss) {
-  const found = serviceUrl_();
-  if (found) return found;
   const sheet = ss.getSheetByName(SETUP_SHEET);
   const pasted = sheet ? str_(sheet.getRange(SETUP_URL_CELL).getValue()) : '';
   return EXEC_URL.test(pasted) ? pasted : '';
