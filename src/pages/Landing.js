@@ -30,7 +30,7 @@ const useReveal = () => {
 const TICKER = [
   ['▼', 'Groceries', '₹1,240'], ['▲', 'Salary', '₹85,000'], ['▼', 'Eating out', '₹860'], ['▼', 'Metro', '₹60'],
   ['⇄', 'Bank → Cash', '₹10,000'], ['▼', 'Rent', '₹22,000'], ['●', 'Alex owes you', '₹1,200'], ['▼', 'Coffee', '₹180'],
-  ['▼', 'Card bill', '₹15,000'], ['▲', 'Refund', '₹499'], ['▼', 'Cab', '₹320'], ['●', 'You owe Sam', '₹1,500'],
+  ['▼', 'Card bill', '₹15,000'], ['◆', 'SIP', '₹5,000'], ['▲', 'Refund', '₹499'], ['▼', 'Cab', '₹320'], ['●', 'You owe Sam', '₹1,500'],
   ['■', 'One pai', '₹0.0052'],
 ];
 
@@ -38,8 +38,9 @@ const STORY = ['Salary in.', 'Rent out.', 'Card bill, somewhere.', 'Coffee. Coff
 
 const FEATURES = [
   ['Budget and projection', "This month's spending, your daily average, and where the month will end against your budget."],
-  ['Net worth that counts card dues', 'Bank and cash, minus what you owe on credit cards, plus what friends owe you.'],
-  ['Where the money went', 'By category, by account and by month. Moving money between your own accounts is never spending.'],
+  ['Where the money went', 'A Spending page with nothing else on it: by category, by account and by month. Moving money between your own accounts is never spending.'],
+  ['Savings and investments', 'SIPs, FDs and PPF are their own type, never spending. Insights shows income, what you invested and your savings rate, with and without investments.'],
+  ['Net worth that counts card dues', 'Bank and cash, minus what you owe on credit cards, plus what friends owe you. Shown with and without what you have invested.'],
   ['Friends and splits', 'Who paid for what, each friend’s balance, and a clean settle-up when you are square.'],
   ['Fixed commitments', 'Insurance and subscriptions spread into a monthly figure, so a yearly bill never ambushes you.'],
   ['Any screen', 'Built for the phone in your hand first. Light or dark, it follows your system.'],
@@ -101,7 +102,7 @@ const Landing = () => {
           <div className="lp-wrap">
             <div className="x-rule" />
             <div className="lp-hero-foot">
-              <p className="lp-lede">Log an expense from your iPhone in five seconds. See what you spent, what is left, your real net worth and who owes whom. Your sheet is the database, so your money data never leaves your Google account.</p>
+              <p className="lp-lede">Log an expense from your iPhone in five seconds. See what you spent, what you saved and invested, your real net worth and who owes whom. Your sheet is the database, so your money data never leaves your Google account.</p>
               <div className="lp-actions">
                 {primary}
                 <InkButton href="#how" ghost arrow={null}>How it works</InkButton>
@@ -179,9 +180,9 @@ const Landing = () => {
               <picture>
                 <source srcSet={`/landing/mobile-${theme}.png`} media="(max-width: 640px)" width="390" height="844" />
                 <img src={`/landing/desktop-${theme}.png`} width="1440" height="1000" loading="lazy"
-                  alt="The dashboard overview: this month's spending, daily average, budget projection, net worth and spending by category." />
+                  alt="The Insights page: net worth with and without investments, investments by category, account balances, income, spending and both savings rates." />
               </picture>
-              <figcaption>Fig. 1: the overview, with made-up demo data.</figcaption>
+              <figcaption>Fig. 1: Insights, with made-up demo data.</figcaption>
             </figure>
             <ol className="lp-ledger">
               {FEATURES.map(([title, body], i) => (

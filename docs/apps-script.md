@@ -62,6 +62,12 @@ No terminal? Open the first URL in a browser; you should see JSON, not an error.
 
 Paste the new code (and `Connection.html` if it changed), then **Deploy → Manage deployments → (pencil) Edit → Version: New version → Deploy**. This keeps the same URL, so the dashboard and Shortcut keep working. A **New deployment** would create a different URL.
 
+`setup` never changes a tab that already exists, so a sheet made before a new feature needs a small edit by hand. For the `Invest` type:
+
+1. In `Dropdowns`, add a column headed `Investment Category` with your investments (SIP, FD, PPF…), and `Opening Balance` if you want to enter holdings you already have.
+2. In `Records`, select the `Transaction Type` column, open **Data → Data validation**, and add `Invest` to the list.
+3. Add `Invest` to the type list in the Shortcut, or install the new one ([shortcut.md](shortcut.md)).
+
 ## Changing a key
 
 Use **pai² → New keys**, or edit the property under **Project Settings → Script properties** (the dialog shows the new value). Either applies immediately, no redeploy needed. Then update whatever used the old key:
