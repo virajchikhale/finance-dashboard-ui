@@ -10,7 +10,7 @@
  Dashboard (browser) ──GET (READ_KEY)─┘
 ```
 
-**What it shows:** this month's spending, daily average and projection against a budget; net worth with credit card dues and friends' balances; spending by category, account and month; transfers between your own accounts; fixed commitments; what each friend owes. Works on phones, follows the system light/dark setting.
+**What it shows:** this month's spending, daily average and projection against a budget; net worth with and without investments, with credit card dues and friends' balances; income, savings rate and investments on a separate Insights page; spending by category, account and month; transfers between your own accounts; fixed commitments; what each friend owes. Works on phones, follows the system light/dark setting.
 
 ## Setup roadmap
 

@@ -43,7 +43,7 @@ https://script.google.com/macros/s/<id>/exec?key=<READ_KEY>
 
 **Test connection** calls your script before anything is saved and explains what to fix: a `/dev` test link, a missing key, the WRITE_KEY instead of the READ_KEY, a script without keys, or a deployment that is not open to *Anyone*. The link is stored only in this browser (local storage) and sent only to Google. Each browser or device is connected separately.
 
-After the first connection the dashboard offers a short tour (six steps, **Esc** skips it). **Settings → Show the tour** replays it.
+After the first connection the dashboard offers a short tour (five steps, **Esc** skips it). **Settings → Show the tour** replays it.
 
 ## Settings (gear icon)
 
@@ -55,16 +55,21 @@ After the first connection the dashboard offers a short tour (six steps, **Esc**
 
 ## What you see
 
-**Overview**
+**Spending** (expenditure only, the page the dashboard opens on)
 - **This month** (always the current month, ignores filters): spent so far, average per day, projection for the month (from day 7, once a single big purchase no longer dominates), budget left, and fixed monthly commitments from `Instalments`.
-- **Net worth** (all entries, ignores filters): bank and cash − card and pay-later dues ± friends. Each account shows its last entry date and is flagged after 7 days without one, so you notice accounts you forgot to update.
-- **Selected period** (follows the filters): income, spending, net and savings rate; a monthly income vs spending chart; spending by category with a warning when over 20% is `Other` or uncategorised; largest expenses; spending by account; money moved between accounts; fixed commitments; expenses that repeat across months.
+- **Selected period** (follows the filters): total spending, average per month, top category, largest expense; spending by month; spending by category with a warning when over 20% is `Other` or uncategorised; largest expenses; spending by account; fixed commitments; expenses that repeat across months.
+
+**Insights** (income, savings and what you are worth)
+- **Net worth** (all entries, ignores filters), shown twice: *with investments* and *without*. Bank and cash − card and pay-later dues ± friends, plus what you have put into investments for the first figure.
+- **Investments** (all entries): the total put in, by category. Not market value.
+- **Accounts:** each shows its balance and last entry date, and is flagged after 7 days without one, so you notice accounts you forgot to update.
+- **Selected period** (follows the filters): income, spending, invested, and what is left over; the savings rate *with investments* ((income − spending) ÷ income, investing counts as saving) and *without* (left over ÷ income, only cash that stayed in your accounts); income, spending and investments by month; invested by category; income by category; money moved between accounts.
 
 **Transactions:** sortable table (a simple list on phones) of the filtered rows, with CSV export.
 
 **Friends:** what each person owes you or you owe them, and recent friend entries.
 
-Opening balances and transfers never count as income or spending. Months are grouped by year and month, so the same month in two years stays separate.
+Opening balances and transfers never count as income or spending, and `Invest` never counts as spending. Months are grouped by year and month, so the same month in two years stays separate.
 
 ## Filters
 

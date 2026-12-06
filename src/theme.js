@@ -92,6 +92,7 @@ const readColors = () => {
   return {
     series1: v('--series-1', '#0b0b0b'),
     series2: v('--series-2', '#9a958c'),
+    series3: v('--series-3', '#1e6b34'),
     grid: v('--grid', '#e3dfd7'),
     axis: v('--axis', '#c9c4ba'),
     axisText: v('--axis-text', '#8a857c'),

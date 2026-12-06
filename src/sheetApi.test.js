@@ -35,9 +35,9 @@ function load(sheets, { keys = { READ_KEY: READ, WRITE_KEY: KEY } } = {}) {
     Records: fakeSheet([['Date', 'Description', 'Name', 'Amount', 'Transaction Type', 'Category', 'Account Name', 'To Account']]),
     Dropdowns: fakeSheet([
       // duplicate empty "Category", as in the real sheet
-      ['Category', 'Bank Accounts', 'Friends', 'Category', 'Credit Category', 'Friend Category'],
-      ['Rent & Housing', 'SBI', 'Mama', '', 'Salary', 'Trip Split'],
-      ['Trip', 'HDFCCC', 'Rohan', '', 'Refund', 'Loan'],
+      ['Category', 'Bank Accounts', 'Friends', 'Category', 'Credit Category', 'Friend Category', 'Investment Category'],
+      ['Rent & Housing', 'SBI', 'Mama', '', 'Salary', 'Trip Split', 'SIP'],
+      ['Trip', 'HDFCCC', 'Rohan', '', 'Refund', 'Loan', 'FD'],
     ]),
     ...sheets,
   };
@@ -122,6 +122,14 @@ describe('Code.gs doPost', () => {
     expect(load().post({ ...owes, category: 'Loan' }).success).toBe(true);
     expect(load().post({ ...owes, transactionType: 'Owed', category: 'Trip Split' }).success).toBe(true);
     expect(load().post({ ...owes, category: 'Trip' }).error).toMatch(/Friend Category/);
+  });
+
+  test('Invest uses the Investment Category list and needs an account, except as an opening balance', () => {
+    const invest = { ...debit, transactionType: 'Invest', category: 'SIP' };
+    expect(load().post(invest).success).toBe(true);
+    expect(load().post({ ...invest, category: 'Trip' }).error).toMatch(/Investment Category/);
+    expect(load().post({ ...invest, accountName: '' }).error).toMatch(/accountName/);
+    expect(load().post({ ...invest, accountName: '', category: 'Opening Balance' }).success).toBe(true);
   });
 
   test('category is optional for Credit, Owes and Owed', () => {
@@ -209,10 +217,11 @@ describe('Code.gs doGet', () => {
         Credit: ['Salary', 'Refund'],
         Owes: ['Trip Split', 'Loan'],
         Owed: ['Trip Split', 'Loan'],
+        Invest: ['SIP', 'FD'],
       },
       accounts: ['SBI', 'HDFCCC'],
       friends: ['Mama', 'Rohan'],
-      types: ['Credit', 'Debit', 'Transfer', 'Owes', 'Owed', 'Settled'],
+      types: ['Credit', 'Debit', 'Invest', 'Transfer', 'Owes', 'Owed', 'Settled'],
     });
   });
 
@@ -375,13 +384,25 @@ describe('Code.gs setup', () => {
     expect(shown[1]).toMatchObject({ url: EXEC, dashboardLink: `${EXEC}?key=${READ}`, shortcutLink: `${EXEC}?key=${KEY}`, testLink: `${EXEC}?key=${KEY}&action=lists` });
   });
 
-  test('uses the deployed /exec URL but not the /dev test URL', () => {
-    const live = loadBook({ url: EXEC });
-    live.ctx.setup();
-    expect(cell(live.book.Setup, 'B4')).toBe(EXEC);
-    const dev = loadBook({ url: 'https://script.google.com/macros/s/x/dev' });
-    dev.ctx.setup();
-    expect(cell(dev.book.Setup, 'B4')).toBe('');
+  test('only trusts the pasted URL: getUrl() can name a different deployment', () => {
+    const other = 'https://script.google.com/macros/s/NOT-THE-DEPLOYMENT/exec';
+    const { ctx, book, shown } = loadBook({ url: other });
+    ctx.setup();
+    expect(cell(book.Setup, 'B4')).toBe('');
+    expect(shown[0].url).toBe('');
+    ctx.saveWebAppUrl(EXEC);
+    ctx.setup();
+    expect(cell(book.Setup, 'B4')).toBe(EXEC);
+    expect(shown[shown.length - 1].dashboardLink).toBe(`${EXEC}?key=${shown[0].readKey}`);
+  });
+
+  test('a new URL replaces the old one', () => {
+    const { ctx, book } = loadBook();
+    ctx.setup();
+    ctx.saveWebAppUrl(EXEC);
+    const next = 'https://script.google.com/macros/s/AKfy-new_456/exec';
+    expect(ctx.saveWebAppUrl(next).url).toBe(next);
+    expect(cell(book.Setup, 'B4')).toBe(next);
   });
 
   test('the dialog saves a pasted URL, and refuses anything that is not a web app URL', () => {

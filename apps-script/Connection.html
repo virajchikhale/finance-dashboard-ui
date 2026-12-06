@@ -86,6 +86,14 @@
     </div>
 
     <? if (d.url) { ?>
+      <details class="field">
+        <summary class="muted">Not the URL in Deploy → Manage deployments, or made a new deployment? Change it</summary>
+        <div class="row" style="margin-top:8px">
+          <input id="newUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+          <button id="save" onclick="saveUrl()">Save</button>
+        </div>
+        <div class="error" id="saveError"></div>
+      </details>
       <p class="muted">Check it works: <a href="<?= d.dashboardLink ?>" target="_blank" rel="noopener noreferrer">open the dashboard data</a> and
         <a href="<?= d.testLink ?>" target="_blank" rel="noopener noreferrer">the Shortcut lists</a>. Both should show JSON.</p>
     <? } ?>

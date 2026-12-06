@@ -32,7 +32,7 @@ The files in [`templates/`](templates/) are ready-made tabs with headers and a f
 | `Description` | what it was |
 | `Name` | the friend, for `Owes` / `Owed` / `Settled`; otherwise empty |
 | `Amount` | always positive; the type gives the direction |
-| `Transaction Type` | `Credit`, `Debit`, `Transfer`, `Owes`, `Owed` or `Settled` (see [usage.md](usage.md)) |
+| `Transaction Type` | `Credit`, `Debit`, `Invest`, `Transfer`, `Owes`, `Owed` or `Settled` (see [usage.md](usage.md)) |
 | `Category` | from the list for the type (see [Dropdowns](#dropdowns)), or `Opening Balance`; empty for `Transfer` and `Settled` |
 | `Account Name` | from `Dropdowns > Bank Accounts` |
 | `To Account` | the receiving account, for `Transfer` only |
@@ -47,7 +47,7 @@ So rows typed by hand use the same names as the Shortcut:
 
 1. Select the `Category` column in `Records` (from row 2 down).
 2. **Data → Data validation → Add rule → Dropdown (from a range)**, range `Dropdowns!A2:A`. Under **Advanced options** choose **Show a warning** rather than *Reject the input*: a sheet dropdown cannot change with the type, so Credit and friend categories typed by hand would otherwise be refused.
-3. Do the same for `Account Name` and `To Account` (`Dropdowns!B2:B`), `Name` (`Dropdowns!C2:C`), and `Transaction Type` with the six fixed values.
+3. Do the same for `Account Name` and `To Account` (`Dropdowns!B2:B`), `Name` (`Dropdowns!C2:C`), and `Transaction Type` with the seven fixed values.
 
 The script copies these rules to each new row it adds.
 
@@ -60,10 +60,11 @@ Columns, found by header so their order does not matter. Blank cells are ignored
 | `Category` | `Debit` categories (spending) |
 | `Credit Category` | `Credit` categories (income: salary, refund, interest…) |
 | `Friend Category` | `Owes` and `Owed` categories (trip split, loan…) |
+| `Investment Category` | `Invest` categories (SIP, FD, PPF, stocks…) |
 | `Bank Accounts` | accounts, for `Account Name` and `To Account` |
 | `Friends` | friends, for `Name` |
 
-`Transfer` and `Settled` have no category. A category is required only for `Debit`; if `Credit Category` or `Friend Category` is missing or empty, the Shortcut skips the question for those types.
+`Transfer` and `Settled` have no category. A category is required only for `Debit`; if `Credit Category`, `Investment Category` or `Friend Category` is missing or empty, the Shortcut skips the question for those types.
 
 Keep `Other` in the Debit list if you want a catch-all (the dashboard warns when it grows past 20% of spending), and add `Opening Balance` so hand-typed opening rows pass the sheet's own validation. `Opening Balance` is accepted for every type that has a category, without being in any list.
 
@@ -85,6 +86,7 @@ Enter where you stand on day one, all with category `Opening Balance`:
 - **Each bank account and cash:** a `Credit` row with the current balance.
 - **Each credit card or pay-later account:** a `Debit` row with the amount currently owed.
 - **Each friend with an open balance:** an `Owed` row if they owe you, or an `Owes` row if you owe them, with **Account Name left empty** so no account changes.
+- **Investments you already hold (optional):** an `Invest` row per holding with what you put in, **Account Name left empty**. It counts toward *Invested* and net worth with investments, without taking money out of an account.
 
 These rows set balances and net worth but never count as income or spending.
 

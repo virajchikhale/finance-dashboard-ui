@@ -3,7 +3,7 @@ import Icon from '../Icon';
 import { Link } from '../../router';
 import { ThemeToggle } from '../../theme';
 
-const LABELS = { overview: 'Overview', transactions: 'Transactions', friends: 'Friends' };
+const LABELS = { spending: 'Spending', insights: 'Insights', transactions: 'Transactions', friends: 'Friends' };
 
 const Header = ({ tabs, activeTab, setActiveTab, filtersOpen, setFiltersOpen, lastUpdated, loading, onRefresh, onOpenSettings, hideAmounts, onToggleHide }) => (
   <header className="topbar">

@@ -4,8 +4,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState, useCallback } from
 // steps whose element is not on screen (e.g. no data yet) are skipped.
 export const TOUR_STEPS = [
   { target: 'month', title: 'This month at a glance', body: 'What you have spent so far, your daily average, and where the month will end against your budget.' },
-  { target: 'worth', title: 'Your real net worth', body: 'Bank and cash, minus credit card dues, plus what friends owe you. It always counts every entry, whatever the filters say.' },
-  { target: 'tabs', title: 'Three views', body: 'Overview for the big picture, Transactions to search every entry, Friends for who owes whom.' },
+  { target: 'tabs', title: 'Four views', body: 'Spending for where the money went, Insights for income, savings, investments and net worth, Transactions to search every entry, Friends for who owes whom.' },
   { target: 'filters', title: 'Filters', body: 'Pick a period (this month, last 3 months…) or narrow down by type, account, category or text.' },
   { target: 'refresh', title: 'Refresh', body: 'Added something from your phone or the sheet? Refresh pulls in the latest rows.' },
   { target: 'settings', title: 'Settings', body: 'Set your monthly budget, mark which accounts are credit cards, or replay this tour.' },

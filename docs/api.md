@@ -19,9 +19,9 @@ Send them as form fields (`application/x-www-form-urlencoded`) or as a JSON body
 | `date` | `YYYY-MM-DD` (other formats `Date()` understands also work); empty means today |
 | `description` | required |
 | `amount` | required, positive; `1,250` is accepted |
-| `transactionType` | `Credit`, `Debit`, `Transfer`, `Owes`, `Owed` or `Settled`. Old spellings `Transferd` / `Setteled` are saved under the new names |
-| `category` | from the list for the type, or `Opening Balance`: `Debit` → `Category`, `Credit` → `Credit Category`, `Owes` / `Owed` → `Friend Category`. Required for `Debit`. Ignored (saved empty) for `Transfer` and `Settled` |
-| `accountName` | from `Dropdowns > Bank Accounts`; required, except for `Owes`, `Settled` and a friend's opening balance |
+| `transactionType` | `Credit`, `Debit`, `Invest`, `Transfer`, `Owes`, `Owed` or `Settled`. Old spellings `Transferd` / `Setteled` are saved under the new names |
+| `category` | from the list for the type, or `Opening Balance`: `Debit` → `Category`, `Credit` → `Credit Category`, `Invest` → `Investment Category`, `Owes` / `Owed` → `Friend Category`. Required for `Debit`. Ignored (saved empty) for `Transfer` and `Settled` |
+| `accountName` | from `Dropdowns > Bank Accounts`; required, except for `Owes`, `Settled` and the opening balance of a friend or an investment |
 | `toAccount` | `Transfer` only; a different account from the list |
 | `name` | required for `Owes` / `Owed` / `Settled`; from `Dropdowns > Friends`. Kept but not checked for other types |
 | `id` | optional, recommended. A repeated `id` is not saved again; the reply then has `duplicate: true` and the original row |

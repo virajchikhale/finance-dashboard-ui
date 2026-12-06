@@ -21,11 +21,13 @@
  *   date             YYYY-MM-DD (or anything Date() understands). Empty = today.
  *   description      required
  *   amount           required, positive number ("1,250" is fine)
- *   transactionType  Credit | Debit | Transfer | Owes | Owed | Settled
+ *   transactionType  Credit | Debit | Invest | Transfer | Owes | Owed | Settled
  *   category         from the list for the type (or "Opening Balance"); required for Debit
- *                      Debit: Dropdowns > Category, Credit: Credit Category, Owes / Owed: Friend Category
+ *                      Debit: Dropdowns > Category, Credit: Credit Category, Invest: Investment Category,
+ *                      Owes / Owed: Friend Category
  *                      Transfer / Settled: none (anything sent is dropped)
- *   accountName      must be in Dropdowns > Bank Accounts; optional for Owes and Settled
+ *   accountName      must be in Dropdowns > Bank Accounts; optional for Owes, Settled and opening balances
+ *                    of friends and investments
  *   toAccount        Transfer only; must be a different bank account
  *   name             Owes / Owed / Settled only; must be in Dropdowns > Friends
  *   id               optional but recommended: a UUID from the Shortcut. A repeated id is not saved twice.
@@ -34,13 +36,14 @@
  *   - account:  Credit (or Debit for a negative balance), category "Opening Balance", accountName set
  *   - friend:   Owes / Owed, category "Opening Balance", name set, accountName left empty
  *               (no account is touched, only the friend's balance)
+ *   - investment: Invest, category "Opening Balance", accountName left empty (holdings you already had)
  */
 
 const READ_SHEETS = ['Records', 'Instalments', 'Dropdowns'];
 const RECORDS_SHEET = 'Records';
 const DROPDOWNS_SHEET = 'Dropdowns';
 
-const TYPES = ['Credit', 'Debit', 'Transfer', 'Owes', 'Owed', 'Settled'];
+const TYPES = ['Credit', 'Debit', 'Invest', 'Transfer', 'Owes', 'Owed', 'Settled'];
 const FRIEND_TYPES = ['Owes', 'Owed', 'Settled'];
 // Old spellings still sent by an older Shortcut are saved under the new names
 const LEGACY_TYPES = { Transferd: 'Transfer', Setteled: 'Settled' };
@@ -66,12 +69,15 @@ const AUTO_COLUMNS = ['id', 'enteredAt'];
 const LISTS = {
   categories: 'Category', // Debit
   creditCategories: 'Credit Category',
+  investCategories: 'Investment Category',
   friendCategories: 'Friend Category', // Owes and Owed
   accounts: 'Bank Accounts',
   friends: 'Friends',
 };
 // The category list each type picks from. Transfer and Settled have no category.
-const CATEGORY_LIST = { Debit: 'categories', Credit: 'creditCategories', Owes: 'friendCategories', Owed: 'friendCategories' };
+const CATEGORY_LIST = {
+  Debit: 'categories', Credit: 'creditCategories', Invest: 'investCategories', Owes: 'friendCategories', Owed: 'friendCategories',
+};
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -162,6 +168,7 @@ function typesUsing_(list) {
 const LIST_USAGE = {
   categories: { cols: [COLUMNS.category], types: typesUsing_('categories') },
   creditCategories: { cols: [COLUMNS.category], types: typesUsing_('creditCategories') },
+  investCategories: { cols: [COLUMNS.category], types: typesUsing_('investCategories') },
   friendCategories: { cols: [COLUMNS.category], types: typesUsing_('friendCategories') },
   accounts: { cols: [COLUMNS.accountName, COLUMNS.toAccount] },
   friends: { cols: [COLUMNS.name] },
@@ -274,10 +281,10 @@ function validateEntry_(p, lists) {
     if (!lists.friends.includes(name)) return { error: `Unknown friend "${name}". Add them to Dropdowns first` };
   }
 
-  // No account when no money moved: a friend's opening balance, a friend paying a shop for you (Owes), or Settled.
-  // Owed (you paid) always moves money out of one of your accounts.
+  // No account when no money moved: a friend's or investment's opening balance, a friend paying a shop for you (Owes),
+  // or Settled. Owed (you paid) always moves money out of one of your accounts.
   const accountName = str_(p.accountName);
-  const accountOptional = (isOpening && isFriend) || type === 'Owes' || type === 'Settled';
+  const accountOptional = (isOpening && (isFriend || type === 'Invest')) || type === 'Owes' || type === 'Settled';
   if (!accountName && !accountOptional) return { error: 'Missing required field: accountName' };
   if (accountName && !lists.accounts.includes(accountName)) {
     return { error: `Unknown account "${accountName}". Add it to Dropdowns first` };
@@ -328,17 +335,17 @@ const TEMPLATES = {
     ['2026-11-01', 'Concert tickets I paid for', 'Alex', 1200, 'Owed', OPENING_CATEGORY, '', '', '', ''],
   ],
   Dropdowns: [
-    [LISTS.categories, LISTS.accounts, LISTS.friends, LISTS.creditCategories, LISTS.friendCategories],
-    ['Rent & Housing', 'Bank', 'Alex', 'Salary', 'Trip Split'],
-    ['Groceries', 'Cash', 'Sam', 'Refund', 'Food Split'],
-    ['Eating Out', 'Card', '', 'Interest', 'Loan'],
-    ['Transport', '', '', 'Cashback', 'Other'],
-    ['Health & Insurance', '', '', 'Gift', ''],
-    ['Shopping', '', '', 'Other', ''],
-    ['Subscriptions', '', '', OPENING_CATEGORY, ''],
-    ['Travel', '', '', '', ''],
-    ['Other', '', '', '', ''],
-    [OPENING_CATEGORY, '', '', '', ''],
+    [LISTS.categories, LISTS.accounts, LISTS.friends, LISTS.creditCategories, LISTS.friendCategories, LISTS.investCategories],
+    ['Rent & Housing', 'Bank', 'Alex', 'Salary', 'Trip Split', 'SIP'],
+    ['Groceries', 'Cash', 'Sam', 'Refund', 'Food Split', 'FD / RD'],
+    ['Eating Out', 'Card', '', 'Interest', 'Loan', 'PPF'],
+    ['Transport', '', '', 'Cashback', 'Other', 'NPS'],
+    ['Health & Insurance', '', '', 'Gift', '', 'Stocks'],
+    ['Shopping', '', '', 'Other', '', 'Gold'],
+    ['Subscriptions', '', '', OPENING_CATEGORY, '', OPENING_CATEGORY],
+    ['Travel', '', '', '', '', ''],
+    ['Other', '', '', '', '', ''],
+    [OPENING_CATEGORY, '', '', '', '', ''],
   ],
   Instalments: [
     ['Category', 'Daily', 'Monthly', 'Quarterly', 'Half annually', 'Annually'],
@@ -367,17 +374,6 @@ function ensureKeys_(rotate) {
     props.setProperties({ READ_KEY: read, WRITE_KEY: write });
   }
   return { read, write };
-}
-
-// The /exec URL of the web app, or '' when it is not deployed yet. Run from the editor,
-// getUrl() can return the /dev test URL instead; that one only works for you, so it is ignored.
-function serviceUrl_() {
-  try {
-    const url = ScriptApp.getService().getUrl() || '';
-    return /\/exec$/.test(url) ? url : '';
-  } catch (err) {
-    return '';
-  }
 }
 
 function dateFromTemplate_(v) {
@@ -417,10 +413,10 @@ function addRecordsValidation_(sheet, rows) {
 // (Google Workspace accounts get /a/macros/<domain>/s/<id>/exec)
 const EXEC_URL = /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
 
-// The URL from Google if it reports the deployed one, else the one pasted into the Setup tab (or dialog)
+// The web app URL pasted into the Setup tab (or the dialog), or '' before it is deployed.
+// ScriptApp.getService().getUrl() is not used: for a script bound to a sheet it often returns the /dev URL
+// or an ID that is not the deployment's, so only the URL copied from Deploy → Manage deployments is trusted.
 function webAppUrl_(ss) {
-  const found = serviceUrl_();
-  if (found) return found;
   const sheet = ss.getSheetByName(SETUP_SHEET);
   const pasted = sheet ? str_(sheet.getRange(SETUP_URL_CELL).getValue()) : '';
   return EXEC_URL.test(pasted) ? pasted : '';

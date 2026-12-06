@@ -5,7 +5,7 @@ import { navigate } from './router';
 import {
   monthLabel, presetMonths, periodTotals, monthlySeries, categoryBreakdown, unclassifiedShare,
   spendingByAccount, transferSummary, recurringSpending, thisMonth, accountBalances, friendBalances,
-  netWorth, looksLikeCredit, isSpending, runningBalances,
+  netWorth, looksLikeCredit, isSpending, isIncome, isInvestment, runningBalances, investmentHoldings,
 } from './utils/insights';
 import { PrivacyContext } from './privacy';
 import { useSheetData } from './hooks/useSheetData';
@@ -14,7 +14,8 @@ import Header from './components/layout/Header';
 import FilterPanel from './components/layout/FilterPanel';
 import DashboardTour from './components/DashboardTour';
 import SettingsModal from './components/SettingsModal';
-import OverviewTab from './components/tabs/OverviewTab';
+import SpendingTab from './components/tabs/SpendingTab';
+import InsightsTab from './components/tabs/InsightsTab';
 import TransactionsTab from './components/tabs/TransactionsTab';
 import FriendsTab from './components/tabs/FriendsTab';
 
@@ -60,7 +61,7 @@ export default function App() {
   const creditAccounts = useMemo(() => creditSetting ?? allBanks.filter(looksLikeCredit), [creditSetting, allBanks]);
 
   // ── filter state ────────────────────────────────────────────────────────────
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('spending');
   const [filtersOpen, setFiltersOpen] = useState(isWide);
   const [activePreset, setActivePreset] = useState('all');
   const [selMonths, setSelMonths] = useState([]);
@@ -91,7 +92,7 @@ export default function App() {
     else if (field === 'month') { setSelMonths([value]); setActivePreset(null); }
     if (openTransactions) { setActiveTab('transactions'); window.scrollTo?.(0, 0); }
   }, []);
-  // Overview shows "Uncategorised" for an empty category and folds the tail into "N more categories"
+  // Spending and Insights show "Uncategorised" for an empty category and folds the tail into "N more categories"
   const categoryKey = useCallback((name) => (allCategories.includes(name) ? name
     : name === 'Uncategorised' && allCategories.includes('') ? '' : null), [allCategories]);
 
@@ -123,7 +124,8 @@ export default function App() {
   const today = useMemo(() => lastUpdated || new Date(), [lastUpdated]); // "today" = when the data was last loaded
   const friends = useMemo(() => friendBalances(rawRecords), [rawRecords]);
   const friendsNet = useMemo(() => friends.reduce((s, f) => s + f.balance, 0), [friends]);
-  const worth = useMemo(() => netWorth(accountBalances(rawRecords), creditAccounts, friendsNet), [rawRecords, creditAccounts, friendsNet]);
+  const holdings = useMemo(() => investmentHoldings(rawRecords), [rawRecords]);
+  const worth = useMemo(() => netWorth(accountBalances(rawRecords), creditAccounts, friendsNet, holdings.total), [rawRecords, creditAccounts, friendsNet, holdings]);
   const fixedMonthly = useMemo(() => rawInstalments.reduce((s, i) => s + i.monthly, 0), [rawInstalments]);
   const month = useMemo(() => thisMonth(rawRecords, today, monthlyBudget, fixedMonthly), [rawRecords, today, monthlyBudget, fixedMonthly]);
 
@@ -132,16 +134,23 @@ export default function App() {
   const balances = useMemo(() => (balanceAccount ? runningBalances(rawRecords, balanceAccount) : null), [rawRecords, balanceAccount]);
 
   const shownMonths = useMemo(() => allMonths.filter(m => selMonths.includes(m)), [allMonths, selMonths]);
-  const overview = useMemo(() => ({
+  const period = useMemo(() => ({
     totals: periodTotals(filtered),
     monthly: monthlySeries(filtered, shownMonths),
+  }), [filtered, shownMonths]);
+  const spending = useMemo(() => ({
     categories: categoryBreakdown(filtered),
     unclassified: unclassifiedShare(filtered),
     byAccount: spendingByAccount(filtered),
+    spendCount: filtered.filter(isSpending).length,
     topSpending: [...filtered].filter(isSpending).sort((a, b) => b.Amount - a.Amount).slice(0, 6),
-    transfers: transferSummary(filtered),
     recurring: recurringSpending(filtered),
-  }), [filtered, shownMonths]);
+  }), [filtered]);
+  const insights = useMemo(() => ({
+    incomeCategories: categoryBreakdown(filtered, 7, isIncome),
+    investCategories: categoryBreakdown(filtered, 7, isInvestment),
+    transfers: transferSummary(filtered),
+  }), [filtered]);
 
   const periodLabel = activePreset ? PRESET_LABELS[activePreset]
     : shownMonths.length === 1 ? monthLabel(shownMonths[0])
@@ -155,7 +164,7 @@ export default function App() {
   return (
     <PrivacyContext.Provider value={hideAmounts}>
       <Header
-        tabs={['overview', 'transactions', 'friends']}
+        tabs={['spending', 'insights', 'transactions', 'friends']}
         activeTab={activeTab} setActiveTab={setActiveTab}
         filtersOpen={filtersOpen} setFiltersOpen={setFiltersOpen}
         lastUpdated={lastUpdated} loading={loading}
@@ -169,7 +178,7 @@ export default function App() {
         monthlyBudget={monthlyBudget} onSaveBudget={handleSaveBudget}
         accounts={allBanks} creditAccounts={creditAccounts} onSaveCredit={handleSaveCredit}
         onDisconnect={handleDisconnect}
-        onShowTour={() => { setSettingsOpen(false); setActiveTab('overview'); setTourOpen(true); }}
+        onShowTour={() => { setSettingsOpen(false); setActiveTab('spending'); setTourOpen(true); }}
       />
 
       {tourOpen && hasData && <DashboardTour onClose={closeTour} />}
@@ -199,9 +208,13 @@ export default function App() {
               activePreset={activePreset} onPresetChange={applyPreset} onResetAll={resetAll}
             />
 
-            {activeTab === 'overview' && (
-              <OverviewTab today={today} month={month} worth={worth} periodLabel={periodLabel}
-                instalments={rawInstalments} {...overview} onDrill={drill} categoryKey={categoryKey} />
+            {activeTab === 'spending' && (
+              <SpendingTab month={month} periodLabel={periodLabel} instalments={rawInstalments}
+                {...period} {...spending} onDrill={drill} categoryKey={categoryKey} />
+            )}
+            {activeTab === 'insights' && (
+              <InsightsTab today={today} worth={worth} holdings={holdings} periodLabel={periodLabel}
+                {...period} {...insights} onDrill={drill} categoryKey={categoryKey} />
             )}
             {activeTab === 'transactions' && (
               <TransactionsTab filtered={filtered} balances={balances} balanceAccount={balanceAccount}

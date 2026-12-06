@@ -1092,6 +1092,7 @@
 				<array>
 					<string>Credit</string>
 					<string>Debit</string>
+					<string>Invest</string>
 					<string>Transfer</string>
 					<string>Owes</string>
 					<string>Owed</string>

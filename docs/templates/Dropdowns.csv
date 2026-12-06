@@ -1,11 +1,11 @@
-Category,Bank Accounts,Friends,Credit Category,Friend Category
-Rent & Housing,Bank,Alex,Salary,Trip Split
-Groceries,Cash,Sam,Refund,Food Split
-Eating Out,Card,,Interest,Loan
-Transport,,,Cashback,Other
-Health & Insurance,,,Gift,
-Shopping,,,Other,
-Subscriptions,,,Opening Balance,
-Travel,,,,
-Other,,,,
-Opening Balance,,,,
+Category,Bank Accounts,Friends,Credit Category,Friend Category,Investment Category
+Rent & Housing,Bank,Alex,Salary,Trip Split,SIP
+Groceries,Cash,Sam,Refund,Food Split,FD / RD
+Eating Out,Card,,Interest,Loan,PPF
+Transport,,,Cashback,Other,NPS
+Health & Insurance,,,Gift,,Stocks
+Shopping,,,Other,,Gold
+Subscriptions,,,Opening Balance,,Opening Balance
+Travel,,,,,
+Other,,,,,
+Opening Balance,,,,,
