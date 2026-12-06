@@ -31,7 +31,7 @@ const InsightsTab = ({ today, worth, holdings, periodLabel, totals, monthly, inc
             <ul className="rows" style={{ marginTop: 14 }}>
               <li className="row"><span className="row-main">Bank and cash</span><span className="row-value num">{inr(worth.cash)}</span></li>
               <li className="row"><span className="row-main">Invested</span><span className="row-value num">{inr(worth.invested)}</span></li>
-              <li className="row"><span className="row-main">Card and pay-later dues</span><span className="row-value num neg">{worth.dues > 0 ? `−${inr(worth.dues)}` : inr(0)}</span></li>
+              <li className="row"><span className="row-main">Card and pay-later dues</span><span className={`row-value num${worth.dues > 0 ? ' neg' : ''}`}>{worth.dues > 0 ? `−${inr(worth.dues)}` : inr(0)}</span></li>
               <li className="row">
                 <span className="row-main">Friends {worth.friendsNet > 0 ? '(owe you)' : worth.friendsNet < 0 ? '(you owe)' : ''}</span>
                 <span className={`row-value num${worth.friendsNet < 0 ? ' neg' : ''}`}>{inrSigned(worth.friendsNet)}</span>
