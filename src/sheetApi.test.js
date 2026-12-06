@@ -35,9 +35,9 @@ function load(sheets, { keys = { READ_KEY: READ, WRITE_KEY: KEY } } = {}) {
     Records: fakeSheet([['Date', 'Description', 'Name', 'Amount', 'Transaction Type', 'Category', 'Account Name', 'To Account']]),
     Dropdowns: fakeSheet([
       // duplicate empty "Category", as in the real sheet
-      ['Category', 'Bank Accounts', 'Friends', 'Category', 'Credit Category', 'Friend Category'],
-      ['Rent & Housing', 'SBI', 'Mama', '', 'Salary', 'Trip Split'],
-      ['Trip', 'HDFCCC', 'Rohan', '', 'Refund', 'Loan'],
+      ['Category', 'Bank Accounts', 'Friends', 'Category', 'Credit Category', 'Friend Category', 'Investment Category'],
+      ['Rent & Housing', 'SBI', 'Mama', '', 'Salary', 'Trip Split', 'SIP'],
+      ['Trip', 'HDFCCC', 'Rohan', '', 'Refund', 'Loan', 'FD'],
     ]),
     ...sheets,
   };
@@ -122,6 +122,14 @@ describe('Code.gs doPost', () => {
     expect(load().post({ ...owes, category: 'Loan' }).success).toBe(true);
     expect(load().post({ ...owes, transactionType: 'Owed', category: 'Trip Split' }).success).toBe(true);
     expect(load().post({ ...owes, category: 'Trip' }).error).toMatch(/Friend Category/);
+  });
+
+  test('Invest uses the Investment Category list and needs an account, except as an opening balance', () => {
+    const invest = { ...debit, transactionType: 'Invest', category: 'SIP' };
+    expect(load().post(invest).success).toBe(true);
+    expect(load().post({ ...invest, category: 'Trip' }).error).toMatch(/Investment Category/);
+    expect(load().post({ ...invest, accountName: '' }).error).toMatch(/accountName/);
+    expect(load().post({ ...invest, accountName: '', category: 'Opening Balance' }).success).toBe(true);
   });
 
   test('category is optional for Credit, Owes and Owed', () => {
@@ -209,10 +217,11 @@ describe('Code.gs doGet', () => {
         Credit: ['Salary', 'Refund'],
         Owes: ['Trip Split', 'Loan'],
         Owed: ['Trip Split', 'Loan'],
+        Invest: ['SIP', 'FD'],
       },
       accounts: ['SBI', 'HDFCCC'],
       friends: ['Mama', 'Rohan'],
-      types: ['Credit', 'Debit', 'Transfer', 'Owes', 'Owed', 'Settled'],
+      types: ['Credit', 'Debit', 'Invest', 'Transfer', 'Owes', 'Owed', 'Settled'],
     });
   });
 

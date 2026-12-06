@@ -35,6 +35,8 @@ export function presetMonths(preset, today, available) {
 const typeOf = (r) => r['Transaction Type'];
 export const isSpending = (r) => typeOf(r) === 'Debit' && !isOpeningBalance(r);
 export const isIncome = (r) => typeOf(r) === 'Credit' && !isOpeningBalance(r);
+// Money put into SIPs, FDs, stocks…: leaves the account but is not spending
+export const isInvestment = (r) => typeOf(r) === 'Invest' && !isOpeningBalance(r);
 export const sum = (rows) => rows.reduce((s, r) => s + r.Amount, 0);
 
 // Credit cards and pay-later accounts: money owed, not money held.
@@ -42,24 +44,33 @@ export const sum = (rows) => rows.reduce((s, r) => s + r.Amount, 0);
 export const looksLikeCredit = (name) => /cc$/i.test(name) || /pl$/i.test(name);
 
 // ── period totals ────────────────────────────────────────────────────────────
+// net: income minus spending (what you kept, invested or not).
+// leftOver: what is left after investing too, i.e. cash that stayed in the accounts.
+// savingsRate counts investments as saved; cashSavingsRate does not.
 export function periodTotals(rows) {
   const income = sum(rows.filter(isIncome));
   const spending = sum(rows.filter(isSpending));
+  const invested = sum(rows.filter(isInvestment));
   const net = income - spending;
-  return { income, spending, net, savingsRate: income > 0 ? (net / income) * 100 : null };
+  const leftOver = net - invested;
+  const rate = (v) => (income > 0 ? (v / income) * 100 : null);
+  return { income, spending, invested, net, leftOver, savingsRate: rate(net), cashSavingsRate: rate(leftOver) };
 }
 
 export function monthlySeries(rows, keys) {
   return keys.map(key => {
     const inMonth = rows.filter(r => r.MonthKey === key);
-    return { key, label: monthShort(key), Income: sum(inMonth.filter(isIncome)), Spending: sum(inMonth.filter(isSpending)) };
+    return {
+      key, label: monthShort(key),
+      Income: sum(inMonth.filter(isIncome)), Spending: sum(inMonth.filter(isSpending)), Invested: sum(inMonth.filter(isInvestment)),
+    };
   });
 }
 
-// Top categories by spending; the tail folds into one row so the chart stays readable
-export function categoryBreakdown(rows, limit = 7) {
+// Top categories by spending (or by whatever `pick` selects); the tail folds into one row so the chart stays readable
+export function categoryBreakdown(rows, limit = 7, pick = isSpending) {
   const map = {};
-  rows.filter(isSpending).forEach(r => { const c = r.Category || 'Uncategorised'; map[c] = (map[c] || 0) + r.Amount; });
+  rows.filter(pick).forEach(r => { const c = r.Category || 'Uncategorised'; map[c] = (map[c] || 0) + r.Amount; });
   const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value }));
   if (sorted.length <= limit) return sorted;
   const rest = sorted.slice(limit - 1);
@@ -138,6 +149,7 @@ export function accountBalances(records) {
     switch (typeOf(r)) {
       case 'Credit': a.balance += r.Amount; break;
       case 'Debit': a.balance -= r.Amount; break;
+      case 'Invest': a.balance -= r.Amount; break; // money left the account for an investment
       case 'Transfer':
         a.balance -= r.Amount;
         if (r['To Account']) touch(r['To Account'], r.DateISO).balance += r.Amount;
@@ -162,7 +174,7 @@ export function runningBalances(records, name) {
       if (r['Account Name'] === name) {
         const t = typeOf(r);
         if (t === 'Credit' || t === 'Owes') balance += r.Amount;
-        else if (t === 'Debit' || t === 'Transfer' || t === 'Owed') balance -= r.Amount;
+        else if (t === 'Debit' || t === 'Invest' || t === 'Transfer' || t === 'Owed') balance -= r.Amount;
       }
       if (typeOf(r) === 'Transfer' && r['To Account'] === name) balance += r.Amount;
       out.set(r, balance);
@@ -184,13 +196,27 @@ export function friendBalances(records) {
     .sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
 }
 
-export function netWorth(balances, creditAccounts, friendsNet) {
+// Everything ever put into investments, by category, from every row (filters do not apply).
+// It is the amount put in, not today's market value; Opening Balance rows count as holdings you already had.
+export function investmentHoldings(records) {
+  const map = {};
+  records.filter(r => typeOf(r) === 'Invest').forEach(r => {
+    const c = isOpeningBalance(r) ? 'Held before tracking' : (r.Category || 'Uncategorised');
+    map[c] = (map[c] || 0) + r.Amount;
+  });
+  const items = Object.entries(map).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value }));
+  return { total: items.reduce((s, i) => s + i.value, 0), items };
+}
+
+// total leaves investments out; totalWithInvested adds what has been put into them
+export function netWorth(balances, creditAccounts, friendsNet, invested = 0) {
   const isCredit = (a) => creditAccounts.includes(a.name);
   const bank = balances.filter(a => !isCredit(a)).sort((a, b) => b.balance - a.balance);
   const credit = balances.filter(isCredit).sort((a, b) => a.balance - b.balance);
   const cash = bank.reduce((s, a) => s + a.balance, 0);
   const creditNet = credit.reduce((s, a) => s + a.balance, 0); // negative = owed to the card
-  return { bank, credit, cash, dues: Math.max(0, -creditNet), creditNet, friendsNet, total: cash + creditNet + friendsNet };
+  const total = cash + creditNet + friendsNet;
+  return { bank, credit, cash, dues: Math.max(0, -creditNet), creditNet, friendsNet, invested, total, totalWithInvested: total + invested };
 }
 
 export function daysSince(iso, today) {

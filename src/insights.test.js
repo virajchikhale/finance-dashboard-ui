@@ -1,9 +1,10 @@
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, fireEvent } from '@testing-library/react';
 import App from './App';
 import { obfuscate } from './utils/helpers';
 import {
   monthKey, monthLabel, presetMonths, periodTotals, categoryBreakdown, unclassifiedShare, transferSummary,
   thisMonth, accountBalances, runningBalances, friendBalances, netWorth, looksLikeCredit, daysSince,
+  monthlySeries, investmentHoldings, isInvestment,
 } from './utils/insights';
 
 // Minimal rows in the shape useSheetData produces
@@ -111,6 +112,46 @@ describe('balances and net worth', () => {
   });
 
   test('credit accounts are guessed from the name', () => {
+    expect(looksLikeCredit('SBI')).toBe(false);
+  });
+});
+
+describe('investments', () => {
+  const inv = [
+    row('2026-11-01', 'Credit', 50000, { Category: 'Opening Balance' }),
+    row('2026-11-01', 'Invest', 200000, { Category: 'Opening Balance', 'Account Name': '' }), // already held
+    row('2026-11-02', 'Credit', 100000, { Category: 'Salary' }),
+    row('2026-11-03', 'Debit', 40000, { Category: 'Rent' }),
+    row('2026-11-05', 'Invest', 10000, { Category: 'SIP' }),
+    row('2026-11-06', 'Invest', 5000, { Category: 'PPF' }),
+  ];
+
+  test('investing leaves the account but is not spending', () => {
+    const t = periodTotals(inv);
+    expect(t).toMatchObject({ income: 100000, spending: 40000, invested: 15000, net: 60000, leftOver: 45000 });
+    expect(t.savingsRate).toBe(60);
+    expect(t.cashSavingsRate).toBe(45);
+    expect(accountBalances(inv).find(a => a.name === 'SBI').balance).toBe(50000 + 100000 - 40000 - 15000);
+    const run = runningBalances(inv, 'SBI');
+    expect(run.get(inv[5])).toBe(95000);
+    expect(monthlySeries(inv, ['2026-11'])[0]).toMatchObject({ Income: 100000, Spending: 40000, Invested: 15000 });
+    expect(categoryBreakdown(inv, 7, isInvestment)).toEqual([{ name: 'SIP', value: 10000 }, { name: 'PPF', value: 5000 }]);
+  });
+
+  test('net worth with and without investments; investing does not lower the first', () => {
+    const h = investmentHoldings(inv);
+    expect(h.total).toBe(215000);
+    expect(h.items[0]).toEqual({ name: 'Held before tracking', value: 200000 });
+    const w = netWorth(accountBalances(inv), [], 0, h.total);
+    expect(w.total).toBe(95000);
+    expect(w.totalWithInvested).toBe(95000 + 215000);
+    const before = inv.slice(0, 4);
+    expect(netWorth(accountBalances(before), [], 0, investmentHoldings(before).total).totalWithInvested).toBe(w.totalWithInvested);
+  });
+});
+
+describe('names', () => {
+  test('credit accounts are guessed from the name', () => {
     expect(['ICICICC', 'HDFCCC', 'AmazonPL', 'SBI', 'Cash'].filter(looksLikeCredit)).toEqual(['ICICICC', 'HDFCCC', 'AmazonPL']);
     expect(daysSince('2026-10-20', new Date(2026, 10, 2, 15))).toBe(13);
   });
@@ -130,10 +171,17 @@ test('dashboard renders the main sections from sheet data', async () => {
     }),
   }));
   await act(async () => { render(<App />); });
-  expect(await screen.findByText('Net worth')).toBeInTheDocument();
-  expect(screen.getByText('Card and pay-later dues')).toBeInTheDocument();
-  expect(screen.getByText('Moved between accounts')).toBeInTheDocument();
+  // Spending opens first: expenditure only
+  expect(await screen.findByText('Spending by category')).toBeInTheDocument();
   expect(screen.getByText(/is under “Other”/)).toBeInTheDocument();
   expect(screen.getByText('Fixed commitments')).toBeInTheDocument();
+  expect(screen.queryByText('Net worth')).not.toBeInTheDocument();
+  // Insights: income, savings, net worth
+  fireEvent.click(screen.getByRole('tab', { name: 'Insights' }));
+  expect(screen.getByText('Net worth')).toBeInTheDocument();
+  expect(screen.getByText('Without investments')).toBeInTheDocument();
+  expect(screen.getByText('Card and pay-later dues')).toBeInTheDocument();
+  expect(screen.getByText('Moved between accounts')).toBeInTheDocument();
+  expect(screen.getByText('Savings rate, without investments')).toBeInTheDocument();
   localStorage.clear();
 });

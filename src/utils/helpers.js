@@ -11,7 +11,8 @@ export const toNumOrNull = (v) => {
 };
 
 // ── TRANSACTION TYPES ───────────────────────────────────────────────────────
-export const TX_TYPES = ['Credit', 'Debit', 'Transfer', 'Owes', 'Owed', 'Settled'];
+export const TX_TYPES = ['Credit', 'Debit', 'Invest', 'Transfer', 'Owes', 'Owed', 'Settled'];
+// Invest: money put into savings or investments. Leaves the account, but is not spending
 // Owes / Owed / Settled track money between you and friends, not income or expense
 export const FRIEND_TYPES = new Set(['Owes', 'Owed', 'Settled']);
 // Old spellings from rows entered before Nov 2026

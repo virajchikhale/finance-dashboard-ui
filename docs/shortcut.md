@@ -48,7 +48,7 @@ Build it by hand in the Shortcuts app. The simplest version skips the remember-t
 2. **Get Contents of URL**: `url` + `&action=lists` → *Set Variable* `lists`. If **Get Dictionary Value** `error` from `lists` has any value: **Show Alert** with it and **Stop This Shortcut**.
 3. **Ask for Input** (Number) "Amount" → `txAmount`; **Ask for Input** (Text) "Description" → `txDescription`.
 4. **Current Date** → **Format Date** custom `yyyy-MM-dd` → `txDate`.
-5. **List** `Credit, Debit, Transfer, Owes, Owed, Settled` → **Choose from List** → `txTransactionType`.
+5. **List** `Credit, Debit, Invest, Transfer, Owes, Owed, Settled` → **Choose from List** → `txTransactionType`.
 6. **If** type is `Owed`, `Owes` or `Settled`: **Get Dictionary Value** `friends` from `lists` → **Choose from List** → `txName`.
 7. **Get Dictionary Value** `categoriesByType` from `lists` → **Get Dictionary Value** with the key `txTransactionType` → `category`. **If** `category` has any value: **Choose from List** → `txCategory`. Then **Get Dictionary Value** `accounts` → **Choose from List** → `txFromAccount`.
 8. **If** type is `Transfer`: **Choose from List** (accounts) → `txToAccount`.

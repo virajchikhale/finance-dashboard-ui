@@ -19,7 +19,7 @@ const OPTIONAL = ['Category', 'Account Name', 'Name'];
 const DRILL = { Category: 'category', 'Account Name': 'account', Name: 'person' };
 
 // How each type reads from your point of view
-const SIGN = { Credit: '+', Debit: '−', Owes: '+', Owed: '−' };
+const SIGN = { Credit: '+', Debit: '−', Invest: '−', Owes: '+', Owed: '−' };
 const TONE = { Credit: 'pos', Owes: 'pos' };
 const amountText = (r) => `${SIGN[r['Transaction Type']] || ''}${inr(r.Amount)}`;
 const typeText = (r) => (r['Transaction Type'] === 'Transfer' && r['To Account'] ? `Transfer → ${r['To Account']}` : r['Transaction Type']);
