@@ -5,7 +5,7 @@ import { ThemeToggle } from '../../theme';
 
 const LABELS = { spending: 'Spending', insights: 'Insights', transactions: 'Transactions', friends: 'Friends' };
 
-const Header = ({ tabs, activeTab, setActiveTab, filtersOpen, setFiltersOpen, lastUpdated, loading, onRefresh, onOpenSettings, hideAmounts, onToggleHide }) => (
+const Header = ({ tabs, activeTab, setActiveTab, filtersOpen, setFiltersOpen, lastUpdated, loading, onRefresh, onOpenSettings, onAddEntry, hideAmounts, onToggleHide }) => (
   <header className="topbar">
     <div className="topbar-inner">
       <Link className="brand" to="/" title="pai² home">
@@ -22,6 +22,9 @@ const Header = ({ tabs, activeTab, setActiveTab, filtersOpen, setFiltersOpen, la
 
       <div className="topbar-actions">
         {lastUpdated && <span className="updated">Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
+        <button type="button" className="btn btn-primary" onClick={onAddEntry} title="Add an entry to the sheet" aria-label="Add entry" data-tour="add">
+          <Icon name="plus" /><span className="btn-label">Add</span>
+        </button>
         <button type="button" className="btn" aria-pressed={hideAmounts} onClick={onToggleHide}
           title={hideAmounts ? 'Show amounts' : 'Hide amounts'}>
           <Icon name={hideAmounts ? 'eyeOff' : 'eye'} /><span className="btn-label">{hideAmounts ? 'Hidden' : 'Hide'}</span>

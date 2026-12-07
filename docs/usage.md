@@ -36,6 +36,6 @@ Paying a credit card bill from your bank is a `Transfer` from the bank to the ca
 
 ## A simple routine
 
-- **Daily or as it happens:** add entries with the Shortcut.
+- **Daily or as it happens:** add entries with the Shortcut, or **Add** on the dashboard.
 - **Weekly:** open the dashboard, check accounts flagged as stale and the *Other* warning.
 - **Monthly:** compare each account with the bank app. If something does not match, add a correcting `Credit` or `Debit` with a clear description rather than editing old rows.

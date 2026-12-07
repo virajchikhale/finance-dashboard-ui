@@ -14,6 +14,7 @@ import Header from './components/layout/Header';
 import FilterPanel from './components/layout/FilterPanel';
 import DashboardTour from './components/DashboardTour';
 import SettingsModal from './components/SettingsModal';
+import AddEntryModal from './components/AddEntryModal';
 import SpendingTab from './components/tabs/SpendingTab';
 import InsightsTab from './components/tabs/InsightsTab';
 import TransactionsTab from './components/tabs/TransactionsTab';
@@ -33,6 +34,8 @@ export default function App() {
 
   // ── settings ────────────────────────────────────────────────────────────────
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const closeAdd = useCallback(() => setAddOpen(false), []);
   const [monthlyBudget, setMonthlyBudget] = useState(() => {
     const v = parseFloat(store.get('monthlyBudget'));
     return Number.isFinite(v) ? v : 50000;
@@ -170,6 +173,7 @@ export default function App() {
         lastUpdated={lastUpdated} loading={loading}
         onRefresh={() => fetchData(sheetUrl)}
         onOpenSettings={() => setSettingsOpen(true)}
+        onAddEntry={() => setAddOpen(true)}
         hideAmounts={hideAmounts} onToggleHide={toggleHide}
       />
 
@@ -180,6 +184,8 @@ export default function App() {
         onDisconnect={handleDisconnect}
         onShowTour={() => { setSettingsOpen(false); setActiveTab('spending'); setTourOpen(true); }}
       />
+
+      <AddEntryModal isOpen={addOpen} onClose={closeAdd} sheetUrl={sheetUrl} onAdded={() => fetchData(sheetUrl)} />
 
       {tourOpen && hasData && <DashboardTour onClose={closeTour} />}
 
