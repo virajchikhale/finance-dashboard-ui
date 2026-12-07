@@ -45,13 +45,19 @@ https://script.google.com/macros/s/<id>/exec?key=<READ_KEY>
 
 After the first connection the dashboard offers a short tour (five steps, **Esc** skips it). **Settings → Show the tour** replays it.
 
+## Add an entry
+
+**Add** (top bar) records a transaction without opening the sheet or the Shortcut: the same fields, pickers and checks as the [Shortcut](shortcut.md), and the same POST, so the script's rules apply. Categories, accounts and friends come from `Dropdowns`, most recently used first. Pick the type first: Owes / Owed / Settled also ask for the friend, Transfer for the receiving account, and Transfer / Settled have no category. The dashboard refreshes after each entry; the dialog stays open for the next one.
+
+The Dashboard link can only read, so the first time you add an entry the dashboard asks for the **Shortcut link** (**pai² → Connection details → Shortcut link → Copy**). It must belong to the same web app as the Dashboard link. It is kept only in this browser; if the keys are replaced (**pai² → New keys**) the next entry is refused and the dashboard asks for the new link. **Disconnect sheet** forgets both links.
+
 ## Settings (gear icon)
 
 - **Monthly spending budget:** drives *Budget left* and the month-end projection. 0 hides them.
 - **Credit cards and pay-later accounts:** ticked accounts are shown as money owed and subtracted from net worth. By default, names ending in `CC` or `PL` are ticked.
 - **Light / dark** (moon or sun icon next to the gear, also on the landing and setup pages): follows your system until you pick one; the choice is remembered in this browser.
 - **Help:** replay the tour, or open the setup guide.
-- **Disconnect sheet:** removes the saved URL and key from this browser and returns to the setup guide.
+- **Disconnect sheet:** removes the saved Dashboard and Shortcut links from this browser and returns to the setup guide.
 
 ## What you see
 

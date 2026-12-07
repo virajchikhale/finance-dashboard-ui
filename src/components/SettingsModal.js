@@ -62,7 +62,7 @@ const SettingsModal = ({ isOpen, onClose, monthlyBudget, onSaveBudget, accounts,
 
         <div className="modal-section">
           <span className="field-label">Data source</span>
-          <span className="hint">Disconnecting removes the saved script URL and key from this browser.</span>
+          <span className="hint">Disconnecting removes the saved script URL and keys (Dashboard and Shortcut links) from this browser.</span>
           <div><button type="button" className="btn btn-danger" onClick={onDisconnect}>Disconnect sheet</button></div>
         </div>
 
