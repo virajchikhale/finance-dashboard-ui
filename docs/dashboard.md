@@ -63,14 +63,18 @@ The Dashboard link can only read, so the first time you add an entry the dashboa
 
 **Spending** (expenditure only, the page the dashboard opens on)
 - **This month** (always the current month, ignores filters): spent so far, average per day, projection for the month (from day 7, once a single big purchase no longer dominates), budget left, and fixed monthly commitments from `Instalments`.
+  - **Spending so far:** spending added up day by day this month, next to last month and an even line to your budget, so you see whether you are ahead or behind.
+  - **Categories vs usual:** each category so far this month against the same days of the last 3 months (days 1–12 against days 1–12), marked ▲ when more than 10% higher and ▼ when lower.
 - **Selected period** (follows the filters): total spending, average per month, top category, largest expense; spending by month; spending by category with a warning when over 20% is `Other` or uncategorised; largest expenses; spending by account; fixed commitments; expenses that repeat across months.
 
 **Insights** (income, savings and what you are worth)
 - **Net worth** (all entries, ignores filters), shown twice: *with investments* and *without*. Bank and cash − card and pay-later dues ± friends, plus what you have put into investments for the first figure.
+  Below it: how many months of spending your bank and cash would cover, at your average over the last 3 complete months.
 - **Net worth over time** (all entries, ignores filters): a line for net worth with investments and one without, at the end of each week (Sunday) or each month, with a Weekly / Monthly switch. The last point is today. It is rebuilt from your rows, so it covers everything since your first entry.
 - **Investments** (all entries): the total put in, by category. Not market value.
 - **Accounts:** each shows its balance and last entry date, and is flagged after 7 days without one, so you notice accounts you forgot to update.
 - **Selected period** (follows the filters): income, spending, invested, and what is left over; the savings rate *with investments* ((income − spending) ÷ income, investing counts as saving) and *without* (left over ÷ income, only cash that stayed in your accounts); income, spending and investments by month; invested by category; income by category; money moved between accounts.
+  - **Where income went:** one bar splitting the period's income into your top spending categories, the rest of spending, invested, and left over, with amounts and shares of income.
 
 **Transactions:** sortable table (a simple list on phones) of the filtered rows, with CSV export.
 

@@ -4,7 +4,7 @@ import { obfuscate } from './utils/helpers';
 import {
   monthKey, monthLabel, presetMonths, periodTotals, categoryBreakdown, unclassifiedShare, transferSummary,
   thisMonth, accountBalances, runningBalances, friendBalances, netWorth, looksLikeCredit, daysSince,
-  monthlySeries, investmentHoldings, isInvestment, netWorthTimeline,
+  monthlySeries, investmentHoldings, isInvestment, netWorthTimeline, monthPace, categoryPace, averageMonthlySpending,
 } from './utils/insights';
 
 // Minimal rows in the shape useSheetData produces
@@ -181,6 +181,45 @@ describe('net worth over time', () => {
     expect(t[t.length - 1].key).toBe('2026-12-03');
     expect(t[0].label).toBe('4 Oct ’26');
     expect(netWorthTimeline([], today)).toEqual([]);
+  });
+});
+
+describe('this month in context', () => {
+  const rs = [
+    row('2026-09-02', 'Debit', 300, { Category: 'Food' }),
+    row('2026-10-03', 'Debit', 900, { Category: 'Food' }),
+    row('2026-10-20', 'Debit', 5000, { Category: 'Food' }), // after day 12: not part of the same-days comparison
+    row('2026-11-01', 'Debit', 2000, { Category: 'Rent' }),
+    row('2026-11-02', 'Debit', 600, { Category: 'Food' }),
+    row('2026-11-05', 'Debit', 400, { Category: 'Food' }),
+    row('2026-11-05', 'Invest', 9000, { Category: 'SIP' }), // not spending
+    row('2026-12-01', 'Debit', 100, { Category: 'Food' }),
+    row('2026-12-03', 'Debit', 1200, { Category: 'Food' }),
+    row('2026-12-04', 'Debit', 500, { Category: 'Travel' }),
+  ];
+  const today = new Date(2026, 11, 12);
+
+  test('pace adds spending up by day, with last month and an even budget line', () => {
+    const p = monthPace(rs, today, 31000);
+    expect(p).toHaveLength(31);
+    expect(p[0]).toMatchObject({ 'This month': 100, 'Last month': 2000, Budget: 1000 });
+    expect(p[11]).toMatchObject({ 'This month': 1800, 'Last month': 3000 });
+    expect(p[12]['This month']).toBeUndefined(); // after today
+    expect(p[29]['Last month']).toBe(3000);
+    expect(p[30]['Last month']).toBeUndefined(); // November has 30 days
+    expect(monthPace(rs, today, 0)[0].Budget).toBeUndefined();
+  });
+
+  test('categories compare the same days of the last 3 months with entries', () => {
+    const c = categoryPace(rs, today);
+    expect(c.months).toBe(3);
+    expect(c.items[0]).toMatchObject({ name: 'Food', value: 1300, usual: (300 + 900 + 1000) / 3 });
+    expect(c.items[1]).toMatchObject({ name: 'Travel', value: 500, usual: 0, change: null });
+    expect(categoryPace(rs, new Date(2026, 8, 12)).months).toBe(0);
+  });
+
+  test('average monthly spending uses complete months only', () => {
+    expect(averageMonthlySpending(rs, today)).toBe((300 + 5900 + 3000) / 3);
   });
 });
 

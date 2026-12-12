@@ -5,7 +5,7 @@ import { navigate } from './router';
 import {
   monthLabel, presetMonths, periodTotals, monthlySeries, categoryBreakdown, unclassifiedShare,
   spendingByAccount, transferSummary, recurringSpending, thisMonth, accountBalances, friendBalances,
-  netWorth, looksLikeCredit, isSpending, isIncome, isInvestment, runningBalances, investmentHoldings,
+  netWorth, looksLikeCredit, monthPace, categoryPace, averageMonthlySpending, isSpending, isIncome, isInvestment, runningBalances, investmentHoldings,
 } from './utils/insights';
 import { PrivacyContext } from './privacy';
 import { useSheetData } from './hooks/useSheetData';
@@ -131,6 +131,9 @@ export default function App() {
   const worth = useMemo(() => netWorth(accountBalances(rawRecords), creditAccounts, friendsNet, holdings.total), [rawRecords, creditAccounts, friendsNet, holdings]);
   const fixedMonthly = useMemo(() => rawInstalments.reduce((s, i) => s + i.monthly, 0), [rawInstalments]);
   const month = useMemo(() => thisMonth(rawRecords, today, monthlyBudget, fixedMonthly), [rawRecords, today, monthlyBudget, fixedMonthly]);
+  const pace = useMemo(() => monthPace(rawRecords, today, monthlyBudget), [rawRecords, today, monthlyBudget]);
+  const categoryChanges = useMemo(() => categoryPace(rawRecords, today), [rawRecords, today]);
+  const avgSpend = useMemo(() => averageMonthlySpending(rawRecords, today), [rawRecords, today]);
 
   // With one account picked, show its balance after each row (computed from every row, not just filtered ones)
   const balanceAccount = selAccounts.length === 1 && allBanks.length > 1 ? selAccounts[0] : null;
@@ -151,6 +154,7 @@ export default function App() {
   }), [filtered]);
   const insights = useMemo(() => ({
     incomeCategories: categoryBreakdown(filtered, 7, isIncome),
+    spendTop: categoryBreakdown(filtered, 4),
     investCategories: categoryBreakdown(filtered, 7, isInvestment),
     transfers: transferSummary(filtered),
   }), [filtered]);
@@ -215,11 +219,11 @@ export default function App() {
             />
 
             {activeTab === 'spending' && (
-              <SpendingTab month={month} periodLabel={periodLabel} instalments={rawInstalments}
+              <SpendingTab month={month} pace={pace} categoryChanges={categoryChanges} periodLabel={periodLabel} instalments={rawInstalments}
                 {...period} {...spending} onDrill={drill} categoryKey={categoryKey} />
             )}
             {activeTab === 'insights' && (
-              <InsightsTab records={rawRecords} today={today} worth={worth} holdings={holdings} periodLabel={periodLabel}
+              <InsightsTab records={rawRecords} today={today} avgSpend={avgSpend} worth={worth} holdings={holdings} periodLabel={periodLabel}
                 {...period} {...insights} onDrill={drill} categoryKey={categoryKey} />
             )}
             {activeTab === 'transactions' && (

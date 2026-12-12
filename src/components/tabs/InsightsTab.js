@@ -9,6 +9,37 @@ import { Stat, Card, RankedBars, AccountRow, MonthlyChart } from './shared';
 
 const SERIES = ['With investments', 'Without investments'];
 
+// One bar: what each part of income went to, in the filtered period
+const IncomeSplit = ({ totals, spendTop }) => {
+  const { inr } = useMoney();
+  const c = useChartColors();
+  if (totals.income <= 0) return null;
+  const parts = [
+    ...spendTop.map((s, i) => ({ name: /^\d+ more categories$/.test(s.name) ? 'Other spending' : s.name, value: s.value, color: c.series2, opacity: 1 - i * 0.2 })),
+    { name: 'Invested', value: totals.invested, color: c.series3 },
+    { name: 'Left over', value: Math.max(0, totals.leftOver), color: c.series1 },
+  ].filter(p => p.value > 0);
+  const whole = Math.max(totals.income, totals.spending + totals.invested); // more than income when you overspent
+  return (
+    <Card title="Where income went" sub={`${inr(totals.income)} income`}>
+      <div className="split-bar" role="img" aria-label={parts.map(p => `${p.name} ${Math.round((p.value / totals.income) * 100)}%`).join(', ')}>
+        {parts.map(p => <span key={p.name} style={{ width: `${(p.value / whole) * 100}%`, background: p.color, opacity: p.opacity }} />)}
+      </div>
+      <ul className="split-legend">
+        {parts.map(p => (
+          <li key={p.name}>
+            <i style={{ background: p.color, opacity: p.opacity }} />
+            <span className="split-name">{p.name}</span>
+            <span className="num">{inr(p.value)}</span>
+            <span className="muted num">{Math.round((p.value / totals.income) * 100)}%</span>
+          </li>
+        ))}
+      </ul>
+      {totals.leftOver < 0 && <p className="small neg" style={{ margin: '8px 0 0' }}>Spending and investing were {inr(-totals.leftOver)} more than income.</p>}
+    </Card>
+  );
+};
+
 // Net worth at the end of each week or month, with and without investments
 const WorthTimeline = ({ records, today }) => {
   const [step, setStep] = useState('month');
@@ -60,7 +91,7 @@ const WorthTimeline = ({ records, today }) => {
 const rateValue = (rate) => (rate === null || rate < -100 ? '—' : `${Math.round(rate)}%`);
 
 // Income, savings, investments and what you are worth
-const InsightsTab = ({ records, today, worth, holdings, periodLabel, totals, monthly, incomeCategories, investCategories, transfers, onDrill, categoryKey }) => {
+const InsightsTab = ({ records, today, avgSpend, worth, holdings, periodLabel, totals, monthly, incomeCategories, spendTop, investCategories, transfers, onDrill, categoryKey }) => {
   const { inr, inrSigned } = useMoney();
   const pickAccount = (name) => onDrill('account', name);
   const pickCategory = (name) => { const key = categoryKey(name); return key === null ? null : () => onDrill('category', key); };
@@ -91,6 +122,12 @@ const InsightsTab = ({ records, today, worth, holdings, periodLabel, totals, mon
                 <span className={`row-value num${worth.friendsNet < 0 ? ' neg' : ''}`}>{inrSigned(worth.friendsNet)}</span>
               </li>
             </ul>
+            {avgSpend > 0 && worth.cash > 0 && (
+              <p className="small" style={{ margin: '12px 0 0' }}>
+                <strong className="num">{(worth.cash / avgSpend).toFixed(1)} months</strong>
+                <span className="muted"> of spending in bank and cash (at {inr(avgSpend)} a month, your recent average)</span>
+              </p>
+            )}
           </div>
           <Card title="Investments" sub="Amount put in, all entries">
             {holdings.items.length ? (
@@ -133,6 +170,8 @@ const InsightsTab = ({ records, today, worth, holdings, periodLabel, totals, mon
             tone={totals.cashSavingsRate !== null && totals.cashSavingsRate < 0 ? 'neg' : ''}
             note={rateNote(totals.cashSavingsRate, 'Left over ÷ income · cash that stayed in your accounts')} />
         </div>
+
+        <div style={{ marginTop: 14 }}><IncomeSplit totals={totals} spendTop={spendTop} /></div>
 
         <div className="grid grid-wide" style={{ marginTop: 14 }}>
           <Card title="Income, spending and investments by month">
