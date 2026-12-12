@@ -277,3 +277,64 @@ export function netWorthTimeline(records, today, step = 'month') {
     return { key: end, label, 'With investments': without + invested, 'Without investments': without };
   });
 }
+
+// ── this month in context ────────────────────────────────────────────────────
+const dayOf = (r) => Number(r.DateISO.slice(8, 10));
+const prevMonthKeys = (today, n) => Array.from({ length: n }, (_, i) => monthKeyOf(new Date(today.getFullYear(), today.getMonth() - 1 - i, 1)));
+
+// Spending added up day by day: this month up to today, last month in full, and an even budget line
+export function monthPace(records, today, budget) {
+  const key = monthKeyOf(today);
+  const [prevKey] = prevMonthKeys(today, 1);
+  const days = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const prevDays = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+  const daily = (k) => {
+    const out = {};
+    records.filter(r => r.MonthKey === k && isSpending(r)).forEach(r => { out[dayOf(r)] = (out[dayOf(r)] || 0) + r.Amount; });
+    return out;
+  };
+  const cur = daily(key);
+  const prev = daily(prevKey);
+  const hasPrev = Object.keys(prev).length > 0;
+  let c = 0;
+  let p = 0;
+  return Array.from({ length: Math.max(days, prevDays) }, (_, i) => {
+    const d = i + 1;
+    c += cur[d] || 0;
+    p += prev[d] || 0;
+    const point = { key: d, label: String(d) };
+    if (d <= today.getDate()) point['This month'] = c;
+    if (hasPrev && d <= prevDays) point['Last month'] = p;
+    if (budget > 0 && d <= days) point.Budget = Math.round((budget * d) / days);
+    return point;
+  });
+}
+
+// Spending per category so far this month, against the same days of the last 3 months that have entries.
+// Comparing the same days keeps a half-finished month fair.
+export function categoryPace(records, today, limit = 6) {
+  const day = today.getDate();
+  const key = monthKeyOf(today);
+  const known = new Set(records.map(r => r.MonthKey));
+  const prev = prevMonthKeys(today, 3).filter(k => known.has(k));
+  const cur = {};
+  const past = {};
+  records.filter(r => isSpending(r) && dayOf(r) <= day).forEach(r => {
+    const c = r.Category || 'Uncategorised';
+    if (r.MonthKey === key) cur[c] = (cur[c] || 0) + r.Amount;
+    else if (prev.includes(r.MonthKey)) past[c] = (past[c] || 0) + r.Amount;
+  });
+  const items = Object.entries(cur).sort((a, b) => b[1] - a[1]).slice(0, limit).map(([name, value]) => {
+    const usual = prev.length ? (past[name] || 0) / prev.length : null;
+    return { name, value, usual, change: usual ? (value - usual) / usual : null };
+  });
+  return { months: prev.length, items };
+}
+
+// Average monthly spending over the last 3 complete months that have entries (0 when there are none)
+export function averageMonthlySpending(records, today) {
+  const known = new Set(records.map(r => r.MonthKey));
+  const prev = prevMonthKeys(today, 3).filter(k => known.has(k));
+  if (!prev.length) return 0;
+  return sum(records.filter(r => prev.includes(r.MonthKey) && isSpending(r))) / prev.length;
+}

@@ -1,13 +1,81 @@
 import React from 'react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useMoney } from '../../privacy';
+import { useChartColors } from '../../theme';
 import { monthLabel, formatDay } from '../../utils/insights';
+import ChartTip from '../ChartTip';
 import Icon from '../Icon';
 import { Stat, Meter, Card, RankedBars, MonthlyChart } from './shared';
+
+// Spending added up through the month, against last month and an even budget line
+const PaceChart = ({ data }) => {
+  const c = useChartColors();
+  const { inr, inrShort } = useMoney();
+  const series = [
+    { key: 'This month', color: c.series1 },
+    { key: 'Last month', color: c.series2 },
+    { key: 'Budget', color: c.axisText, dash: '4 4' },
+  ].filter(s => data.some(d => d[s.key] !== undefined));
+  return (
+    <>
+      <div className="legend" aria-hidden="true" style={{ marginBottom: 8 }}>
+        {series.map(s => <span key={s.key}><i style={{ background: s.color }} />{s.key}</span>)}
+      </div>
+      <ResponsiveContainer width="100%" height={300}>
+        <LineChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
+          <CartesianGrid vertical={false} stroke={c.grid} />
+          <XAxis dataKey="label" tick={{ fill: c.axisText, fontSize: 12 }} axisLine={{ stroke: c.axis }} tickLine={false} interval={4} />
+          <YAxis tickFormatter={inrShort} tick={{ fill: c.axisText, fontSize: 12 }} axisLine={false} tickLine={false} width={52} />
+          <Tooltip content={<ChartTip />} cursor={{ stroke: c.axis }} labelFormatter={(d) => `Day ${d}`} />
+          {series.map(s => (
+            <Line key={s.key} type="monotone" dataKey={s.key} stroke={s.color} strokeWidth={s.key === 'This month' ? 2.5 : 1.5}
+              strokeDasharray={s.dash} dot={false} isAnimationActive={false} connectNulls={false} />
+          ))}
+        </LineChart>
+      </ResponsiveContainer>
+      <table className="sr-only">
+        <caption>Spending so far by day of the month</caption>
+        <thead><tr><th>Day</th>{series.map(s => <th key={s.key}>{s.key}</th>)}</tr></thead>
+        <tbody>{data.map(d => <tr key={d.key}><td>{d.label}</td>{series.map(s => <td key={s.key}>{d[s.key] === undefined ? '' : inr(d[s.key])}</td>)}</tr>)}</tbody>
+      </table>
+    </>
+  );
+};
+
+// Each category so far this month, and how that compares with the same days of recent months
+const CategoryPace = ({ pace, day, onPick }) => {
+  const { inr } = useMoney();
+  if (!pace.items.length) return <p className="muted small">No spending this month yet.</p>;
+  return (
+    <ul className="rows">
+      {pace.items.map(i => {
+        const up = i.change !== null && i.change > 0.1;
+        const down = i.change !== null && i.change < -0.1;
+        const pick = onPick(i.name);
+        const body = <>
+          <div className="row-main">
+            <div className="row-title">{i.name}</div>
+            <div className="row-sub">
+              {i.usual === null ? 'No earlier months to compare'
+                : i.usual === 0 ? 'New: nothing by this day before'
+                : <><span className={up ? 'neg' : down ? 'pos' : ''}>{up ? '▲' : down ? '▼' : '≈'} {Math.abs(Math.round(i.change * 100))}%</span> vs usual {inr(i.usual)}</>}
+            </div>
+          </div>
+          <span className="row-value num">{inr(i.value)}</span>
+        </>;
+        return <li key={i.name}>{pick ? <button type="button" className="row row-btn" title={`Show ${i.name} transactions`} onClick={pick}>{body}</button> : <div className="row">{body}</div>}</li>;
+      })}
+      <li className="hint" style={{ paddingTop: 8 }}>
+        Days 1–{day}, compared with the same days of the last {pace.months === 1 ? 'month' : `${pace.months} months`}.
+      </li>
+    </ul>
+  );
+};
 
 const MIN_DAYS_FOR_PROJECTION = 7; // one large purchase early in the month makes the projection meaningless
 
 // Expenditure only: no income, savings or balances (those are on Insights)
-const SpendingTab = ({ month, periodLabel, totals, spendCount, monthly, categories, unclassified, byAccount, topSpending, instalments, recurring, onDrill, categoryKey }) => {
+const SpendingTab = ({ month, pace, categoryChanges, periodLabel, totals, spendCount, monthly, categories, unclassified, byAccount, topSpending, instalments, recurring, onDrill, categoryKey }) => {
   const { inr } = useMoney();
   const pickAccount = (name) => onDrill('account', name);
   const pickCategory = (name) => { const key = categoryKey(name); return key === null ? null : () => onDrill('category', key); };
@@ -40,6 +108,14 @@ const SpendingTab = ({ month, periodLabel, totals, spendCount, monthly, categori
           ) : (
             <Stat label="Budget left" value="—" note="Set a monthly budget in Settings" />
           )}
+        </div>
+        <div className="grid grid-wide" style={{ marginTop: 14 }}>
+          <Card title="Spending so far" sub="This month, last month and your budget">
+            <PaceChart data={pace} />
+          </Card>
+          <Card title="Categories vs usual">
+            <CategoryPace pace={categoryChanges} day={month.day} onPick={pickCategory} />
+          </Card>
         </div>
         {fixedMonthly > 0 && (
           <p className="small muted" style={{ margin: '10px 2px 0' }}>
