@@ -225,3 +225,55 @@ export function daysSince(iso, today) {
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   return Math.round((start - new Date(y, m - 1, d)) / 86400000);
 }
+
+// ── net worth over time ──────────────────────────────────────────────────────
+// How much one row changes net worth, without and with investments. Same rules as accountBalances,
+// friendBalances and investmentHoldings: every account counts (cards are negative balances), money moved
+// between your accounts or to a friend changes nothing, and Invest moves value from an account into investments.
+function worthDelta(r) {
+  const t = typeOf(r);
+  let without = 0;
+  if (r['Account Name']) {
+    if (t === 'Credit' || t === 'Owes') without += r.Amount;
+    else if (t === 'Debit' || t === 'Invest' || t === 'Owed') without -= r.Amount;
+    else if (t === 'Transfer' && !r['To Account']) without -= r.Amount; // to an account not in the sheet
+  }
+  if (r.Name && t === 'Owed') without += r.Amount;
+  if (r.Name && t === 'Owes') without -= r.Amount;
+  return { without, invested: t === 'Invest' ? r.Amount : 0 };
+}
+
+// Net worth at the end of each week (weeks end on Sunday) or month, from the first entry up to `today`.
+// The last point is today, inside the current week or month. Filters do not apply, as for the Net worth card.
+export function netWorthTimeline(records, today, step = 'month') {
+  const rows = records.filter(r => r.DateISO).sort((a, b) => (a.DateISO < b.DateISO ? -1 : a.DateISO > b.DateISO ? 1 : 0));
+  if (!rows.length) return [];
+  const [y, m, d] = rows[0].DateISO.split('-').map(Number);
+  const todayIso = isoDate(today);
+  const ends = [];
+  if (step === 'week') {
+    const end = new Date(y, m - 1, d + ((7 - new Date(y, m - 1, d).getDay()) % 7)); // the Sunday on or after the first entry
+    for (; isoDate(end) < todayIso; end.setDate(end.getDate() + 7)) ends.push(isoDate(end));
+  } else {
+    for (let i = 0; ; i++) {
+      const end = isoDate(new Date(y, m - 1 + i + 1, 0)); // last day of the month
+      if (end >= todayIso) break;
+      ends.push(end);
+    }
+  }
+  ends.push(todayIso);
+
+  let without = 0;
+  let invested = 0;
+  let i = 0;
+  return ends.map(end => {
+    for (; i < rows.length && rows[i].DateISO <= end; i++) {
+      const dlt = worthDelta(rows[i]);
+      without += dlt.without;
+      invested += dlt.invested;
+    }
+    const [ey, em, ed] = end.split('-').map(Number);
+    const label = step === 'week' ? `${ed} ${MONTH_NAMES[em - 1]} ’${String(ey).slice(2)}` : monthShort(end.slice(0, 7));
+    return { key: end, label, 'With investments': without + invested, 'Without investments': without };
+  });
+}

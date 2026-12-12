@@ -4,7 +4,7 @@ import { obfuscate } from './utils/helpers';
 import {
   monthKey, monthLabel, presetMonths, periodTotals, categoryBreakdown, unclassifiedShare, transferSummary,
   thisMonth, accountBalances, runningBalances, friendBalances, netWorth, looksLikeCredit, daysSince,
-  monthlySeries, investmentHoldings, isInvestment,
+  monthlySeries, investmentHoldings, isInvestment, netWorthTimeline,
 } from './utils/insights';
 
 // Minimal rows in the shape useSheetData produces
@@ -150,6 +150,40 @@ describe('investments', () => {
   });
 });
 
+describe('net worth over time', () => {
+  const rs = [
+    row('2026-10-01', 'Credit', 50000, { Category: 'Opening Balance' }),
+    row('2026-10-01', 'Invest', 100000, { Category: 'Opening Balance', 'Account Name': '' }),
+    row('2026-10-15', 'Debit', 2000, { 'Account Name': 'HDFCCC' }),
+    row('2026-10-20', 'Transfer', 5000, { 'To Account': 'Cash' }),
+    row('2026-10-25', 'Owed', 1000, { Name: 'Mama' }),
+    row('2026-11-05', 'Invest', 10000, { Category: 'SIP' }),
+    row('2026-11-06', 'Owes', 300, { Name: 'Rohan', 'Account Name': '' }), // Rohan paid a shop for you
+    row('2026-12-02', 'Credit', 85000, { Category: 'Salary' }),
+  ];
+  const today = new Date(2026, 11, 3);
+
+  test('monthly: month ends, then today, matching the Net worth card at the end', () => {
+    const t = netWorthTimeline(rs, today, 'month');
+    expect(t.map(p => p.key)).toEqual(['2026-10-31', '2026-11-30', '2026-12-03']);
+    expect(t[0]).toMatchObject({ 'Without investments': 48000, 'With investments': 148000 });
+    expect(t[1]).toMatchObject({ 'Without investments': 48000 - 10000 - 300, 'With investments': 148000 - 300 });
+    const friends = friendBalances(rs).reduce((s, f) => s + f.balance, 0);
+    const w = netWorth(accountBalances(rs), ['HDFCCC'], friends, investmentHoldings(rs).total);
+    expect(t[2]['Without investments']).toBe(w.total);
+    expect(t[2]['With investments']).toBe(w.totalWithInvested);
+  });
+
+  test('weekly: weeks end on Sunday', () => {
+    const t = netWorthTimeline(rs, today, 'week');
+    expect(t[0].key).toBe('2026-10-04');
+    expect(t[1].key).toBe('2026-10-11');
+    expect(t[t.length - 1].key).toBe('2026-12-03');
+    expect(t[0].label).toBe('4 Oct ’26');
+    expect(netWorthTimeline([], today)).toEqual([]);
+  });
+});
+
 describe('names', () => {
   test('credit accounts are guessed from the name', () => {
     expect(['ICICICC', 'HDFCCC', 'AmazonPL', 'SBI', 'Cash'].filter(looksLikeCredit)).toEqual(['ICICICC', 'HDFCCC', 'AmazonPL']);
@@ -179,7 +213,8 @@ test('dashboard renders the main sections from sheet data', async () => {
   // Insights: income, savings, net worth
   fireEvent.click(screen.getByRole('tab', { name: 'Insights' }));
   expect(screen.getByText('Net worth')).toBeInTheDocument();
-  expect(screen.getByText('Without investments')).toBeInTheDocument();
+  expect(screen.getAllByText('Without investments').length).toBeGreaterThan(0);
+  expect(screen.getByRole('heading', { name: 'Net worth over time' })).toBeInTheDocument();
   expect(screen.getByText('Card and pay-later dues')).toBeInTheDocument();
   expect(screen.getByText('Moved between accounts')).toBeInTheDocument();
   expect(screen.getByText('Savings rate, without investments')).toBeInTheDocument();

@@ -219,7 +219,7 @@ export default function App() {
                 {...period} {...spending} onDrill={drill} categoryKey={categoryKey} />
             )}
             {activeTab === 'insights' && (
-              <InsightsTab today={today} worth={worth} holdings={holdings} periodLabel={periodLabel}
+              <InsightsTab records={rawRecords} today={today} worth={worth} holdings={holdings} periodLabel={periodLabel}
                 {...period} {...insights} onDrill={drill} categoryKey={categoryKey} />
             )}
             {activeTab === 'transactions' && (
