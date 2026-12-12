@@ -10,7 +10,7 @@ const ChartTip = ({ active, payload, label }) => {
       {payload.map((p) => (
         <div key={p.dataKey} className="tooltip-row">
           <span><i style={{ background: p.color || p.fill }} />{p.name === 'value' ? 'Spent' : p.name}</span>
-          <span className="num">{inr(p.value)}</span>
+          <span className="num">{p.value < 0 ? `−${inr(p.value)}` : inr(p.value)}</span>
         </div>
       ))}
     </div>

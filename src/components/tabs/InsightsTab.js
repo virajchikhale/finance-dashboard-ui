@@ -1,12 +1,66 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useMoney } from '../../privacy';
+import { useChartColors } from '../../theme';
+import { netWorthTimeline } from '../../utils/insights';
+import ChartTip from '../ChartTip';
 import Icon from '../Icon';
 import { Stat, Card, RankedBars, AccountRow, MonthlyChart } from './shared';
+
+const SERIES = ['With investments', 'Without investments'];
+
+// Net worth at the end of each week or month, with and without investments
+const WorthTimeline = ({ records, today }) => {
+  const [step, setStep] = useState('month');
+  const data = useMemo(() => netWorthTimeline(records, today, step), [records, today, step]);
+  const c = useChartColors();
+  const { inr, inrShort } = useMoney();
+  const color = { 'With investments': c.series3, 'Without investments': c.series1 };
+  return (
+    <div className="card">
+      <div className="card-head">
+        <h3 className="card-title">Net worth over time</h3>
+        <div className="segmented" role="group" aria-label="Show net worth by">
+          {[['week', 'Weekly'], ['month', 'Monthly']].map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={step === k} onClick={() => setStep(k)}>{label}</button>
+          ))}
+        </div>
+      </div>
+      {data.length > 1 ? (
+        <>
+          <div className="legend" aria-hidden="true" style={{ marginBottom: 8 }}>
+            {SERIES.map(s => <span key={s}><i style={{ background: color[s] }} />{s}</span>)}
+          </div>
+          <ResponsiveContainer width="100%" height={240}>
+            <LineChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
+              <CartesianGrid vertical={false} stroke={c.grid} />
+              <XAxis dataKey="label" tick={{ fill: c.axisText, fontSize: 12 }} axisLine={{ stroke: c.axis }} tickLine={false} minTickGap={16} />
+              <YAxis tickFormatter={inrShort} tick={{ fill: c.axisText, fontSize: 12 }} axisLine={false} tickLine={false} width={56} />
+              <Tooltip content={<ChartTip />} cursor={{ stroke: c.axis }} />
+              {SERIES.map(s => (
+                <Line key={s} type="monotone" dataKey={s} stroke={color[s]} strokeWidth={2}
+                  dot={data.length <= 24 ? { r: 2.5, fill: color[s], strokeWidth: 0 } : false} activeDot={{ r: 4 }} isAnimationActive={false} />
+              ))}
+            </LineChart>
+          </ResponsiveContainer>
+          <p className="hint" style={{ margin: '8px 0 0' }}>
+            {step === 'week' ? 'At the end of each week (Sunday)' : 'At the end of each month'}, the last point is today. All entries, ignores filters.
+          </p>
+          <table className="sr-only">
+            <caption>Net worth over time</caption>
+            <thead><tr><th>{step === 'week' ? 'Week ending' : 'Month'}</th>{SERIES.map(s => <th key={s}>{s}</th>)}</tr></thead>
+            <tbody>{data.map(d => <tr key={d.key}><td>{d.label}</td>{SERIES.map(s => <td key={s}>{inr(d[s])}</td>)}</tr>)}</tbody>
+          </table>
+        </>
+      ) : <p className="muted small">The chart appears once your entries span more than one {step === 'week' ? 'week' : 'month'}.</p>}
+    </div>
+  );
+};
 
 const rateValue = (rate) => (rate === null || rate < -100 ? '—' : `${Math.round(rate)}%`);
 
 // Income, savings, investments and what you are worth
-const InsightsTab = ({ today, worth, holdings, periodLabel, totals, monthly, incomeCategories, investCategories, transfers, onDrill, categoryKey }) => {
+const InsightsTab = ({ records, today, worth, holdings, periodLabel, totals, monthly, incomeCategories, investCategories, transfers, onDrill, categoryKey }) => {
   const { inr, inrSigned } = useMoney();
   const pickAccount = (name) => onDrill('account', name);
   const pickCategory = (name) => { const key = categoryKey(name); return key === null ? null : () => onDrill('category', key); };
@@ -57,6 +111,7 @@ const InsightsTab = ({ today, worth, holdings, periodLabel, totals, monthly, inc
             </>}
           </div>
         </div>
+        <div style={{ marginTop: 14 }}><WorthTimeline records={records} today={today} /></div>
       </section>
 
       {/* 2. The filtered period */}

@@ -67,6 +67,7 @@ The Dashboard link can only read, so the first time you add an entry the dashboa
 
 **Insights** (income, savings and what you are worth)
 - **Net worth** (all entries, ignores filters), shown twice: *with investments* and *without*. Bank and cash − card and pay-later dues ± friends, plus what you have put into investments for the first figure.
+- **Net worth over time** (all entries, ignores filters): a line for net worth with investments and one without, at the end of each week (Sunday) or each month, with a Weekly / Monthly switch. The last point is today. It is rebuilt from your rows, so it covers everything since your first entry.
 - **Investments** (all entries): the total put in, by category. Not market value.
 - **Accounts:** each shows its balance and last entry date, and is flagged after 7 days without one, so you notice accounts you forgot to update.
 - **Selected period** (follows the filters): income, spending, invested, and what is left over; the savings rate *with investments* ((income − spending) ÷ income, investing counts as saving) and *without* (left over ÷ income, only cash that stayed in your accounts); income, spending and investments by month; invested by category; income by category; money moved between accounts.
