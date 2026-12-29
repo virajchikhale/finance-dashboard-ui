@@ -20,10 +20,10 @@ export const useSheetData = () => {
       if (json && json.error) throw new Error(json.error);   // e.g. "Unauthorized" when the access key is missing or wrong
 
       // Parse Records sheet — includes Credit, Debit, Invest, Transfer, Owes, Owed, Settled (old spellings are mapped)
-      // New sheet: "Date" column holds an ISO date string (e.g. "2026-06-09T00:00:00.000Z")
+      // New sheet: "Date" column holds a plain day (e.g. "2026-06-09")
       // There is NO separate "Month" column — we derive month/day/year from the Date field.
       const records = (json.Records || []).map(row => {
-        const rawDate = row['Date'] || ''; // ISO string from Apps Script
+        const rawDate = row['Date'] || '';
         const parsed = parseSheetDate(rawDate);
         const month = parsed.month;
         const day   = parsed.day;

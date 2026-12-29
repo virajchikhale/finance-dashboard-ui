@@ -31,7 +31,10 @@ export const parseSheetDate = (val) => {
     const parts = val.slice(5, -1).split(',').map(Number);
     return { month: MONTH_NAMES[parts[1]] || '', day: parts[2] || 0, year: parts[0] || 2025 };
   }
-  const d = new Date(val);
+  // "2026-12-01" is a calendar day: new Date() would read it as UTC midnight, the day before in the Americas
+  const day = typeof val === 'string' && val.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (day) return { month: MONTH_NAMES[Number(day[2]) - 1] || '', day: Number(day[3]), year: Number(day[1]) };
+  const d = new Date(val); // a full timestamp, from a script deployed before dates were sent as plain days
   if (!isNaN(d.getTime())) return { month: MONTH_NAMES[d.getMonth()] || '', day: d.getDate(), year: d.getFullYear() };
   return { month: '', day: 0, year: 2025 };
 };

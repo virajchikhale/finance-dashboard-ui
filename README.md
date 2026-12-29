@@ -54,6 +54,7 @@ apps-script/   Code.gs (the API and setup), Connection.html (the connection dial
 shortcut/      add-expense.plist (the Shortcut, key-less) and make_shortcut.py (builds the file to sign)
 docs/          the guides above and templates/ (CSV tabs to import)
 src/           the React app: landing page (/), guided setup (/setup), dashboard (/app); calculations in src/utils/insights.js
+site/          a static page with a screenshot tour (invented data), not part of the app
 Dockerfile, docker-compose.yml, nginx.conf, security-headers.inc   container and page security headers
 ```
 

@@ -18,4 +18,4 @@
 | Opening balances show up as income | Their category is not exactly `Opening Balance`. |
 | A credit card shows as a bank balance | Tick it under Settings → Credit cards and pay-later accounts. |
 | An account says *No entries for N days* | Nothing was recorded on it for over a week; compare it with the bank app. |
-| Dates are a day off | `timeZone` in `appsscript.json` does not match where you live. |
+| Dates are a day off | The spreadsheet's time zone (**File → Settings**) does not match where you live, or the deployed script is older than the dashboard: [update it](apps-script.md#updating-the-script-later). |

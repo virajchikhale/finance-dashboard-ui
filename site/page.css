@@ -1,0 +1,8 @@
+.shots { display: grid; gap: 3rem; }
+.shots figcaption { max-width: 68ch; font-size: 1rem; }
+.shots figcaption strong { display: block; color: var(--text); }
+.phone { max-width: 22rem; }
+.flow { display: grid; gap: .75rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.flow li { max-width: none; }
+.flow strong { display: block; }
+@media (min-width: 48rem) { .flow { grid-template-columns: repeat(3, 1fr); } }

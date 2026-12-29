@@ -10,18 +10,18 @@ import {
 // Minimal rows in the shape useSheetData produces
 const row = (date, type, amount, extra = {}) => ({
   DateISO: date, MonthKey: date.slice(0, 7), Description: extra.Description || 'x', Name: '', Category: '',
-  'Account Name': 'SBI', 'To Account': '', Amount: amount, 'Transaction Type': type, ...extra,
+  'Account Name': 'MapleBank', 'To Account': '', Amount: amount, 'Transaction Type': type, ...extra,
 });
 
 const rows = [
   row('2026-11-01', 'Credit', 77453, { Category: 'Opening Balance' }),
-  row('2026-11-01', 'Credit', 1000, { 'Account Name': 'ICICICC', Category: 'Opening Balance' }),
-  row('2026-11-01', 'Debit', 52404, { 'Account Name': 'ICICICC', Category: 'Other' }),
-  row('2026-11-02', 'Debit', 6815, { 'Account Name': 'ICICICC', Category: 'Clothing & Shopping' }),
-  row('2026-11-02', 'Transfer', 5000, { 'To Account': 'HDFC' }),
+  row('2026-11-01', 'Credit', 1000, { 'Account Name': 'CedarCC', Category: 'Opening Balance' }),
+  row('2026-11-01', 'Debit', 52404, { 'Account Name': 'CedarCC', Category: 'Other' }),
+  row('2026-11-02', 'Debit', 6815, { 'Account Name': 'CedarCC', Category: 'Clothing & Shopping' }),
+  row('2026-11-02', 'Transfer', 5000, { 'To Account': 'BirchBank' }),
   row('2026-11-02', 'Credit', 205, { Category: 'Other' }),
-  row('2026-11-03', 'Owed', 900, { Name: 'Mama' }),
-  row('2026-11-03', 'Owes', 300, { Name: 'Rohan', 'Account Name': '', Category: 'Opening Balance' }),
+  row('2026-11-03', 'Owed', 900, { Name: 'Alex' }),
+  row('2026-11-03', 'Owes', 300, { Name: 'Sam', 'Account Name': '', Category: 'Opening Balance' }),
   row('2027-11-05', 'Debit', 10, { Category: 'Trip' }),
 ];
 
@@ -57,7 +57,7 @@ describe('totals', () => {
   });
 
   test('transfers are summarised by route', () => {
-    expect(transferSummary(rows)).toMatchObject({ total: 5000, count: 1, routes: [{ from: 'SBI', to: 'HDFC', amount: 5000 }] });
+    expect(transferSummary(rows)).toMatchObject({ total: 5000, count: 1, routes: [{ from: 'MapleBank', to: 'BirchBank', amount: 5000 }] });
   });
 });
 
@@ -77,42 +77,42 @@ describe('balances and net worth', () => {
   const by = Object.fromEntries(balances.map(b => [b.name, b]));
 
   test('per account, with the last entry date', () => {
-    expect(by.SBI.balance).toBe(77453 - 5000 + 205 - 900);
-    expect(by.HDFC.balance).toBe(5000);
-    expect(by.ICICICC.balance).toBe(1000 - 52404 - 6815);
-    expect(by.SBI.lastDate).toBe('2026-11-03');
+    expect(by.MapleBank.balance).toBe(77453 - 5000 + 205 - 900);
+    expect(by.BirchBank.balance).toBe(5000);
+    expect(by.CedarCC.balance).toBe(1000 - 52404 - 6815);
+    expect(by.MapleBank.lastDate).toBe('2026-11-03');
   });
 
   test('running balance ends at the account balance', () => {
     const nov = rows.filter(r => r.MonthKey === '2026-11');
-    ['SBI', 'HDFC', 'ICICICC'].forEach(name => {
+    ['MapleBank', 'BirchBank', 'CedarCC'].forEach(name => {
       const run = runningBalances(nov, name);
       const ordered = nov.filter(r => run.has(r)).sort((a, b) => (a.DateISO < b.DateISO ? -1 : a.DateISO > b.DateISO ? 1 : 0));
       expect(run.get(ordered[ordered.length - 1])).toBe(by[name].balance);
     });
-    expect(runningBalances(nov, 'SBI').get(nov[0])).toBe(77453); // first row: just the opening balance
+    expect(runningBalances(nov, 'MapleBank').get(nov[0])).toBe(77453); // first row: just the opening balance
   });
 
   test('cards are dues, friends add to net worth', () => {
     const friends = friendBalances(rows);
-    expect(friends.find(f => f.name === 'Mama')).toMatchObject({ balance: 900, status: 'owes-you' }); // you paid for Mama
-    expect(friends.find(f => f.name === 'Rohan')).toMatchObject({ balance: -300, status: 'you-owe' });
-    const credit = ['ICICICC'].filter(looksLikeCredit);
+    expect(friends.find(f => f.name === 'Alex')).toMatchObject({ balance: 900, status: 'owes-you' }); // you paid for Alex
+    expect(friends.find(f => f.name === 'Sam')).toMatchObject({ balance: -300, status: 'you-owe' });
+    const credit = ['CedarCC'].filter(looksLikeCredit);
     const w = netWorth(balances, credit, -600);
     expect(w.dues).toBe(58219);
-    expect(w.cash).toBe(by.SBI.balance + 5000);
+    expect(w.cash).toBe(by.MapleBank.balance + 5000);
     expect(w.total).toBe(w.cash - 58219 - 600);
   });
 
   test('paying for a friend moves value, it does not change net worth', () => {
     const before = [row('2026-11-01', 'Credit', 1000, { Category: 'Opening Balance' })];
-    const after = [...before, row('2026-11-02', 'Owed', 400, { Name: 'Mama' })];
+    const after = [...before, row('2026-11-02', 'Owed', 400, { Name: 'Alex' })];
     const worthOf = (rs) => netWorth(accountBalances(rs), [], friendBalances(rs).reduce((s, f) => s + f.balance, 0)).total;
     expect(worthOf(after)).toBe(worthOf(before));
   });
 
   test('credit accounts are guessed from the name', () => {
-    expect(looksLikeCredit('SBI')).toBe(false);
+    expect(looksLikeCredit('MapleBank')).toBe(false);
   });
 });
 
@@ -131,8 +131,8 @@ describe('investments', () => {
     expect(t).toMatchObject({ income: 100000, spending: 40000, invested: 15000, net: 60000, leftOver: 45000 });
     expect(t.savingsRate).toBe(60);
     expect(t.cashSavingsRate).toBe(45);
-    expect(accountBalances(inv).find(a => a.name === 'SBI').balance).toBe(50000 + 100000 - 40000 - 15000);
-    const run = runningBalances(inv, 'SBI');
+    expect(accountBalances(inv).find(a => a.name === 'MapleBank').balance).toBe(50000 + 100000 - 40000 - 15000);
+    const run = runningBalances(inv, 'MapleBank');
     expect(run.get(inv[5])).toBe(95000);
     expect(monthlySeries(inv, ['2026-11'])[0]).toMatchObject({ Income: 100000, Spending: 40000, Invested: 15000 });
     expect(categoryBreakdown(inv, 7, isInvestment)).toEqual([{ name: 'SIP', value: 10000 }, { name: 'PPF', value: 5000 }]);
@@ -154,11 +154,11 @@ describe('net worth over time', () => {
   const rs = [
     row('2026-10-01', 'Credit', 50000, { Category: 'Opening Balance' }),
     row('2026-10-01', 'Invest', 100000, { Category: 'Opening Balance', 'Account Name': '' }),
-    row('2026-10-15', 'Debit', 2000, { 'Account Name': 'HDFCCC' }),
+    row('2026-10-15', 'Debit', 2000, { 'Account Name': 'BirchCC' }),
     row('2026-10-20', 'Transfer', 5000, { 'To Account': 'Cash' }),
-    row('2026-10-25', 'Owed', 1000, { Name: 'Mama' }),
+    row('2026-10-25', 'Owed', 1000, { Name: 'Alex' }),
     row('2026-11-05', 'Invest', 10000, { Category: 'SIP' }),
-    row('2026-11-06', 'Owes', 300, { Name: 'Rohan', 'Account Name': '' }), // Rohan paid a shop for you
+    row('2026-11-06', 'Owes', 300, { Name: 'Sam', 'Account Name': '' }), // Sam paid a shop for you
     row('2026-12-02', 'Credit', 85000, { Category: 'Salary' }),
   ];
   const today = new Date(2026, 11, 3);
@@ -169,7 +169,7 @@ describe('net worth over time', () => {
     expect(t[0]).toMatchObject({ 'Without investments': 48000, 'With investments': 148000 });
     expect(t[1]).toMatchObject({ 'Without investments': 48000 - 10000 - 300, 'With investments': 148000 - 300 });
     const friends = friendBalances(rs).reduce((s, f) => s + f.balance, 0);
-    const w = netWorth(accountBalances(rs), ['HDFCCC'], friends, investmentHoldings(rs).total);
+    const w = netWorth(accountBalances(rs), ['BirchCC'], friends, investmentHoldings(rs).total);
     expect(t[2]['Without investments']).toBe(w.total);
     expect(t[2]['With investments']).toBe(w.totalWithInvested);
   });
@@ -225,7 +225,7 @@ describe('this month in context', () => {
 
 describe('names', () => {
   test('credit accounts are guessed from the name', () => {
-    expect(['ICICICC', 'HDFCCC', 'AmazonPL', 'SBI', 'Cash'].filter(looksLikeCredit)).toEqual(['ICICICC', 'HDFCCC', 'AmazonPL']);
+    expect(['CedarCC', 'BirchCC', 'ParcelPL', 'MapleBank', 'Cash'].filter(looksLikeCredit)).toEqual(['CedarCC', 'BirchCC', 'ParcelPL']);
     expect(daysSince('2026-10-20', new Date(2026, 10, 2, 15))).toBe(13);
   });
 });
@@ -236,11 +236,11 @@ test('dashboard renders the main sections from sheet data', async () => {
     ok: true,
     json: () => Promise.resolve({
       Records: [
-        { Date: '2026-11-01T00:00:00.000Z', Description: 'Opening', Amount: '77,453', 'Transaction Type': 'Credit', Category: 'Opening Balance', 'Account Name': 'SBI' },
-        { Date: '2026-11-02T00:00:00.000Z', Description: 'Snitch shopping', Amount: 6815, 'Transaction Type': 'Debit', Category: 'Other', 'Account Name': 'ICICICC' },
-        { Date: '2026-11-02T00:00:00.000Z', Description: 'Rent', Amount: 6000, 'Transaction Type': 'Transferd', 'Account Name': 'SBI', 'To Account': 'HDFC' },
+        { Date: '2026-11-01T00:00:00.000Z', Description: 'Opening', Amount: '77,453', 'Transaction Type': 'Credit', Category: 'Opening Balance', 'Account Name': 'MapleBank' },
+        { Date: '2026-11-02T00:00:00.000Z', Description: 'Clothes shopping', Amount: 6815, 'Transaction Type': 'Debit', Category: 'Other', 'Account Name': 'CedarCC' },
+        { Date: '2026-11-02T00:00:00.000Z', Description: 'Rent', Amount: 6000, 'Transaction Type': 'Transferd', 'Account Name': 'MapleBank', 'To Account': 'BirchBank' },
       ],
-      Instalments: [{ Category: 'LIC', Annually: 12000, Monthly: 1000, Daily: 33 }],
+      Instalments: [{ Category: 'Life insurance', Annually: 12000, Monthly: 1000, Daily: 33 }],
     }),
   }));
   await act(async () => { render(<App />); });

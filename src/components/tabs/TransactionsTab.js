@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { toCsv } from '../../utils/csv';
 import { inr } from '../../utils/helpers';
 import { formatDay } from '../../utils/insights';
 import { useMoney } from '../../privacy';
@@ -23,11 +24,6 @@ const SIGN = { Credit: '+', Debit: '−', Invest: '−', Owes: '+', Owed: '−' 
 const TONE = { Credit: 'pos', Owes: 'pos' };
 const amountText = (r) => `${SIGN[r['Transaction Type']] || ''}${inr(r.Amount)}`;
 const typeText = (r) => (r['Transaction Type'] === 'Transfer' && r['To Account'] ? `Transfer → ${r['To Account']}` : r['Transaction Type']);
-
-const csvCell = (v) => {
-  const s = String(v ?? '');
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
 
 const TransactionsTab = ({ filtered, balances, balanceAccount, onDrill }) => {
   const [sort, setSort] = useState({ key: 'DateISO', dir: 'desc' });
@@ -61,8 +57,7 @@ const TransactionsTab = ({ filtered, balances, balanceAccount, onDrill }) => {
   const exportCSV = () => {
     const head = ['Date', 'Description', 'Name', 'Amount', 'Transaction Type', 'Category', 'Account Name', 'To Account'];
     const rows = sorted.map(r => [r.DateISO, r.Description, r.Name, r.Amount, r['Transaction Type'], r.Category, r['Account Name'], r['To Account']]);
-    const csv = [head, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const url = URL.createObjectURL(new Blob([toCsv([head, ...rows])], { type: 'text/csv;charset=utf-8;' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = `transactions_${new Date().toISOString().slice(0, 10)}.csv`;
