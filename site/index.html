@@ -54,7 +54,7 @@
         <li class="panel"><strong>2. Check and store</strong> An Apps Script in your Google account validates it and adds a row to your sheet.</li>
         <li class="panel"><strong>3. Read</strong> The dashboard asks the same script for the rows with the read key and does the sums in your browser.</li>
       </ol>
-      <p>The two keys have separate powers. The write key can add rows and read the dropdown lists, but not your records. The read key can read but not write. Text from an entry is always stored as plain text, so a description that looks like a formula never runs as one in the sheet.</p>
+      <p>The two keys have separate powers. The write key can add rows and read the dropdown lists, but not your records. The read key can read but not write. Text from an entry is always stored as plain text, so a description that looks like a formula never runs as one in the sheet. The CSV export puts an apostrophe in front of such text for the same reason, and amounts stay numbers.</p>
       <p>Dates travel as plain calendar days, so an entry for 1 December stays on 1 December in any time zone. A repeated entry ID is saved once, which makes retrying after a lost connection safe.</p>
       <h3>Stack</h3>
       <p>React 19 and Recharts, Google Apps Script, Google Sheets, an Apple Shortcut, and nginx in Docker for self-hosting. The tests run the Apps Script file against an in-memory sheet, so the API is checked without a Google account.</p>

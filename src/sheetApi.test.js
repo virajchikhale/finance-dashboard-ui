@@ -72,8 +72,8 @@ function load(sheets, { keys = { READ_KEY: READ, WRITE_KEY: KEY }, zone = localZ
     Dropdowns: fakeSheet([
       // duplicate empty "Category", as in the real sheet
       ['Category', 'Bank Accounts', 'Friends', 'Category', 'Credit Category', 'Friend Category', 'Investment Category'],
-      ['Rent & Housing', 'SBI', 'Mama', '', 'Salary', 'Trip Split', 'SIP'],
-      ['Trip', 'HDFCCC', 'Rohan', '', 'Refund', 'Loan', 'FD'],
+      ['Rent & Housing', 'MapleBank', 'Alex', '', 'Salary', 'Trip Split', 'SIP'],
+      ['Trip', 'BirchCC', 'Sam', '', 'Refund', 'Loan', 'FD'],
     ]),
     ...sheets,
   };
@@ -99,7 +99,7 @@ function load(sheets, { keys = { READ_KEY: READ, WRITE_KEY: KEY }, zone = localZ
   return { book, post, get, ctx, newDate };
 }
 
-const debit = { date: '2026-11-01', description: 'Lunch', amount: '1,250', transactionType: 'Debit', category: 'Trip', accountName: 'SBI' };
+const debit = { date: '2026-11-01', description: 'Lunch', amount: '1,250', transactionType: 'Debit', category: 'Trip', accountName: 'MapleBank' };
 
 describe('Code.gs doPost', () => {
   test('appends a row by header name, with real Date and number values', () => {
@@ -132,7 +132,7 @@ describe('Code.gs doPost', () => {
   });
 
   test('does not block credit card spending (no balance check)', () => {
-    expect(load().post({ ...debit, accountName: 'HDFCCC', amount: '999999' }).success).toBe(true);
+    expect(load().post({ ...debit, accountName: 'BirchCC', amount: '999999' }).success).toBe(true);
   });
 
   test.each([
@@ -156,7 +156,7 @@ describe('Code.gs doPost', () => {
     expect(load().post({ ...debit, transactionType: 'Credit', category: 'Trip' }).error)
       .toMatch(/Unknown category "Trip" for Credit. Add it to Dropdowns > Credit Category/);
     expect(load().post({ ...debit, category: 'Salary' }).error).toMatch(/for Debit/);
-    const owes = { ...debit, transactionType: 'Owes', name: 'Mama' };
+    const owes = { ...debit, transactionType: 'Owes', name: 'Alex' };
     expect(load().post({ ...owes, category: 'Loan' }).success).toBe(true);
     expect(load().post({ ...owes, transactionType: 'Owed', category: 'Trip Split' }).success).toBe(true);
     expect(load().post({ ...owes, category: 'Trip' }).error).toMatch(/Friend Category/);
@@ -172,13 +172,13 @@ describe('Code.gs doPost', () => {
 
   test('category is optional for Credit, Owes and Owed', () => {
     expect(load().post({ ...debit, transactionType: 'Credit', category: '' }).success).toBe(true);
-    expect(load().post({ ...debit, transactionType: 'Owed', name: 'Mama', category: '' }).success).toBe(true);
+    expect(load().post({ ...debit, transactionType: 'Owed', name: 'Alex', category: '' }).success).toBe(true);
   });
 
   test('Transfer and Settled are saved without a category', () => {
     const { book, post } = load();
-    post({ ...debit, transactionType: 'Transfer', toAccount: 'HDFCCC', category: 'Trip' });
-    post({ ...debit, transactionType: 'Settled', name: 'Mama', category: 'Anything' });
+    post({ ...debit, transactionType: 'Transfer', toAccount: 'BirchCC', category: 'Trip' });
+    post({ ...debit, transactionType: 'Settled', name: 'Alex', category: 'Anything' });
     expect(book.Records.data[1][5]).toBe('');
     expect(book.Records.data[2][5]).toBe('');
   });
@@ -191,13 +191,13 @@ describe('Code.gs doPost', () => {
   test('transfers need a different, known target account', () => {
     const t = { ...debit, transactionType: 'Transfer', category: '' };
     expect(load().post(t).error).toMatch(/toAccount is required/);
-    expect(load().post({ ...t, toAccount: 'SBI' }).error).toMatch(/different/);
-    expect(load().post({ ...t, toAccount: 'HDFCCC' }).success).toBe(true);
+    expect(load().post({ ...t, toAccount: 'MapleBank' }).error).toMatch(/different/);
+    expect(load().post({ ...t, toAccount: 'BirchCC' }).success).toBe(true);
   });
 
   test('old spellings are saved under the new names', () => {
     const { book, post } = load();
-    post({ ...debit, transactionType: 'Transferd', toAccount: 'HDFCCC' });
+    post({ ...debit, transactionType: 'Transferd', toAccount: 'BirchCC' });
     expect(book.Records.data[1][4]).toBe('Transfer');
   });
 
@@ -205,11 +205,11 @@ describe('Code.gs doPost', () => {
     const owes = { ...debit, transactionType: 'Owes', category: '' };
     expect(load().post(owes).error).toMatch(/name is required/);
     expect(load().post({ ...owes, name: 'Stranger' }).error).toMatch(/Unknown friend/);
-    expect(load().post({ ...owes, name: 'Mama' }).success).toBe(true);
+    expect(load().post({ ...owes, name: 'Alex' }).success).toBe(true);
   });
 
   test('only Owed needs an account among friend rows, except as an opening balance', () => {
-    const opening = { ...debit, transactionType: 'Owed', name: 'Mama', category: 'Opening Balance', accountName: '' };
+    const opening = { ...debit, transactionType: 'Owed', name: 'Alex', category: 'Opening Balance', accountName: '' };
     expect(load().post(opening).success).toBe(true);
     expect(load().post({ ...opening, category: '' }).error).toMatch(/accountName/);
     expect(load().post({ ...opening, category: '', transactionType: 'Owes' }).success).toBe(true);
@@ -229,12 +229,12 @@ describe('Code.gs doPost', () => {
         Dropdowns: fakeSheet([
           ['Category', 'Bank Accounts', 'Friends', 'Friend Category'],
           ['', text, text, text],
-          ['', 'SBI', '', ''],
+          ['', 'MapleBank', '', ''],
         ]),
       });
       const owed = { ...debit, description: text, id: text, name: text, transactionType: 'Owed', category: text, accountName: text };
       expect(post(owed)).toEqual({ success: true, row: 2 });
-      expect(post({ ...owed, id: 'b', transactionType: 'Transfer', accountName: 'SBI', toAccount: text })).toEqual({ success: true, row: 3 });
+      expect(post({ ...owed, id: 'b', transactionType: 'Transfer', accountName: 'MapleBank', toAccount: text })).toEqual({ success: true, row: 3 });
       const [, first, second] = book.Records.data;
       expect(first.slice(1, 9)).toEqual([text, text, 1250, 'Owed', text, text, '', text]);
       expect(second[7]).toBe(text);
@@ -247,7 +247,7 @@ describe('Code.gs doPost', () => {
     const { book, post } = load({ Records: fakeSheet(headers, { format: '@' }) });
     expect(post(debit)).toEqual({ success: true, row: 2 });
     expect(book.Records.data[0].slice(8)).toEqual(['ID', 'Entered At']);
-    expect(book.Records.data[1].slice(1, 7)).toEqual(['Lunch', '', 1250, 'Debit', 'Trip', 'SBI']);
+    expect(book.Records.data[1].slice(1, 7)).toEqual(['Lunch', '', 1250, 'Debit', 'Trip', 'MapleBank']);
   });
 
   test('accepts a JSON body', () => {
@@ -260,7 +260,7 @@ describe('Code.gs doPost', () => {
 describe('Code.gs doGet', () => {
   test('the write key gets the lists but not the records', () => {
     const { ctx } = load();
-    expect(ctx.doGet({ parameter: { key: KEY, action: 'lists' } }).accounts).toEqual(['SBI', 'HDFCCC']);
+    expect(ctx.doGet({ parameter: { key: KEY, action: 'lists' } }).accounts).toEqual(['MapleBank', 'BirchCC']);
     expect(ctx.doGet({ parameter: { key: KEY } }).error).toBe('Unauthorized');
     expect(ctx.doGet({ parameter: { key: READ } }).Records).toEqual([]);
   });
@@ -284,31 +284,31 @@ describe('Code.gs doGet', () => {
         Owed: ['Trip Split', 'Loan'],
         Invest: ['SIP', 'FD'],
       },
-      accounts: ['SBI', 'HDFCCC'],
-      friends: ['Mama', 'Rohan'],
+      accounts: ['MapleBank', 'BirchCC'],
+      friends: ['Alex', 'Sam'],
       types: ['Credit', 'Debit', 'Invest', 'Transfer', 'Owes', 'Owed', 'Settled'],
     });
   });
 
   test('lists put the most recently used items first', () => {
     const { post, get } = load();
-    post({ date: '2026-01-01', description: 'a', amount: '1', transactionType: 'Owes', name: 'Rohan', category: 'Loan', accountName: 'SBI' });
-    post({ date: '2026-01-02', description: 'b', amount: '1', transactionType: 'Transfer', accountName: 'SBI', toAccount: 'HDFCCC' });
-    post({ date: '2026-01-03', description: 'c', amount: '1', transactionType: 'Debit', category: 'Rent & Housing', accountName: 'SBI' });
+    post({ date: '2026-01-01', description: 'a', amount: '1', transactionType: 'Owes', name: 'Sam', category: 'Loan', accountName: 'MapleBank' });
+    post({ date: '2026-01-02', description: 'b', amount: '1', transactionType: 'Transfer', accountName: 'MapleBank', toAccount: 'BirchCC' });
+    post({ date: '2026-01-03', description: 'c', amount: '1', transactionType: 'Debit', category: 'Rent & Housing', accountName: 'MapleBank' });
     expect(get({ action: 'lists' })).toMatchObject({
       categories: ['Rent & Housing', 'Trip'],
-      accounts: ['SBI', 'HDFCCC'],
-      friends: ['Rohan', 'Mama'], // Mama is unused, so it goes after Rohan
+      accounts: ['MapleBank', 'BirchCC'],
+      friends: ['Sam', 'Alex'], // Alex is unused, so it goes after Sam
     });
-    post({ date: '2026-01-04', description: 'd', amount: '1', transactionType: 'Debit', category: 'Trip', accountName: 'HDFCCC' });
-    expect(get({ action: 'lists' })).toMatchObject({ categories: ['Trip', 'Rent & Housing'], accounts: ['HDFCCC', 'SBI'] });
+    post({ date: '2026-01-04', description: 'd', amount: '1', transactionType: 'Debit', category: 'Trip', accountName: 'BirchCC' });
+    expect(get({ action: 'lists' })).toMatchObject({ categories: ['Trip', 'Rent & Housing'], accounts: ['BirchCC', 'MapleBank'] });
   });
 
   test('category recency only counts rows of the matching type', () => {
     const { book, get } = load();
     // an old Credit row that used a Debit category must not move it up the Debit list
-    book.Records.data.push(['2026-01-01', 'x', '', 1, 'Credit', 'Trip', 'SBI', '']);
-    book.Records.data.push(['2026-01-02', 'y', 'Mama', 1, 'Owed', 'Loan', 'SBI', '']);
+    book.Records.data.push(['2026-01-01', 'x', '', 1, 'Credit', 'Trip', 'MapleBank', '']);
+    book.Records.data.push(['2026-01-02', 'y', 'Alex', 1, 'Owed', 'Loan', 'MapleBank', '']);
     const lists = get({ action: 'lists' });
     expect(lists.categories).toEqual(['Rent & Housing', 'Trip']);
     expect(lists.categoriesByType.Owes).toEqual(['Loan', 'Trip Split']);
@@ -347,7 +347,7 @@ describe('dates between the script and a browser in another time zone', () => {
   ])('script in %s, spreadsheet in %s', (script, sheet) => {
     useZone(script);
     const { book, post, get, newDate } = load({}, { zone: sheet });
-    book.Records.data.push([newDate(midnight('2026-12-01', sheet)), 'typed by hand', '', 5, 'Debit', 'Trip', 'SBI', '']);
+    book.Records.data.push([newDate(midnight('2026-12-01', sheet)), 'typed by hand', '', 5, 'Debit', 'Trip', 'MapleBank', '']);
     post({ ...debit, date: '2026-12-01' });
     post({ ...debit, date: '12/01/2026' });
     const before = clock(new Date(), sheet).slice(0, 10);

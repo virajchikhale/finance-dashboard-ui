@@ -4,7 +4,7 @@ const BASE = 'https://script.google.com/macros/s/abc/exec';
 const READ = `${BASE}?key=read-key`;
 const WRITE = `${BASE}?key=write-key`;
 
-const debit = { amount: '1,250', description: ' Groceries ', date: '2026-12-07', transactionType: 'Debit', category: 'Food', name: '', accountName: 'HDFC', toAccount: '' };
+const debit = { amount: '1,250', description: ' Groceries ', date: '2026-12-07', transactionType: 'Debit', category: 'Food', name: '', accountName: 'BirchBank', toAccount: '' };
 
 describe('checkWriteLink', () => {
   test('accepts the Shortcut link of the same web app', () => {
@@ -26,23 +26,23 @@ describe('validateForm', () => {
     expect(validateForm({ ...debit, description: '  ' })).toMatch(/description/);
     expect(validateForm({ ...debit, category: '' })).toMatch(/category/);
     expect(validateForm({ ...debit, transactionType: 'Owed', name: '' })).toMatch(/friend/);
-    expect(validateForm({ ...debit, transactionType: 'Owes', name: 'Asha', accountName: '' })).toBeNull();
+    expect(validateForm({ ...debit, transactionType: 'Owes', name: 'Alex', accountName: '' })).toBeNull();
     expect(validateForm({ ...debit, transactionType: 'Credit', category: '', accountName: '' })).toMatch(/account/);
     expect(validateForm({ ...debit, transactionType: 'Transfer', toAccount: '' })).toMatch(/went to/);
-    expect(validateForm({ ...debit, transactionType: 'Transfer', toAccount: 'HDFC' })).toMatch(/different/);
+    expect(validateForm({ ...debit, transactionType: 'Transfer', toAccount: 'BirchBank' })).toMatch(/different/);
   });
 });
 
 describe('entryFields', () => {
   test('sends only the fields that apply to the type', () => {
     expect(entryFields(debit, 'id1')).toEqual({
-      id: 'id1', date: '2026-12-07', description: 'Groceries', amount: '1250', transactionType: 'Debit', accountName: 'HDFC', category: 'Food',
+      id: 'id1', date: '2026-12-07', description: 'Groceries', amount: '1250', transactionType: 'Debit', accountName: 'BirchBank', category: 'Food',
     });
-    const t = entryFields({ ...debit, transactionType: 'Transfer', toAccount: 'SBI', name: 'x' }, 'id2');
-    expect(t).toMatchObject({ toAccount: 'SBI' });
+    const t = entryFields({ ...debit, transactionType: 'Transfer', toAccount: 'MapleBank', name: 'x' }, 'id2');
+    expect(t).toMatchObject({ toAccount: 'MapleBank' });
     expect(t).not.toHaveProperty('category');
     expect(t).not.toHaveProperty('name');
-    expect(entryFields({ ...debit, transactionType: 'Settled', name: 'Asha' }, 'id3')).toMatchObject({ name: 'Asha' });
+    expect(entryFields({ ...debit, transactionType: 'Settled', name: 'Alex' }, 'id3')).toMatchObject({ name: 'Alex' });
   });
 });
 
