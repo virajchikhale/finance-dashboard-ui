@@ -7,7 +7,7 @@ A small script attached to your sheet turns it into a private JSON API, and sets
 1. In the sheet: **Extensions → Apps Script**.
 2. Replace the contents of `Code.gs` with [`apps-script/Code.gs`](../apps-script/Code.gs).
 3. Add the dialog: **+** next to *Files* → **HTML**, name it `Connection` (the editor adds `.html`), and replace its contents with [`apps-script/Connection.html`](../apps-script/Connection.html).
-4. **Project Settings** (gear icon) → tick **Show "appsscript.json" manifest file in editor**. Back in the editor, replace `appsscript.json` with [`apps-script/appsscript.json`](../apps-script/appsscript.json). Change `timeZone` if you are not in India; dates are read in this zone.
+4. **Project Settings** (gear icon) → tick **Show "appsscript.json" manifest file in editor**. Back in the editor, replace `appsscript.json` with [`apps-script/appsscript.json`](../apps-script/appsscript.json). Change `timeZone` if you are not in India. Dates in the sheet follow the spreadsheet's own zone (**File → Settings**), so check that one too.
 5. Save (Ctrl/Cmd + S).
 
 The manifest asks for two permissions: **this one spreadsheet** (`spreadsheets.currentonly`, so it cannot open any other file in your Drive) and **showing its own dialog** in the sheet (`script.container.ui`).

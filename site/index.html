@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pai²: a personal finance dashboard on your own Google Sheet</title>
+  <meta name="description" content="A React dashboard and a small Apps Script API that turn a Google Sheet into a private expense tracker. Screenshot tour with invented data.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <header>
+    <h1>pai²</h1>
+    <p class="lede">A personal finance dashboard where a Google Sheet is the database. Add an entry from an iPhone Shortcut or the dashboard, then see where the money goes on any screen.</p>
+    <p><a href="#tour">See the tour</a> or read <a href="#how">how it works</a>.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="why">
+      <h2 id="why">Problem and result</h2>
+      <p>Expense apps usually want an account and keep your records on their server. A plain spreadsheet keeps them yours, but typing into it on a phone is slow and it does not tell you much. pai² keeps the spreadsheet and adds the two missing parts: a quick way to write a row, and a dashboard that reads the rows.</p>
+      <p>There is no server to run and no sign-up. The dashboard is a static page, and each person connects it to their own sheet.</p>
+    </section>
+
+    <section id="tour" aria-labelledby="tour-title">
+      <h2 id="tour-title">Tour</h2>
+      <p><span class="label">Screenshots, not a live app</span></p>
+      <p>Taken from the real dashboard with a stand-in for the Google script. Every person, amount and date is invented.</p>
+      <div class="shots">
+        <figure>
+          <picture><source srcset="assets/spending-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/spending-light.webp" width="1280" height="900" alt="Spending page for November 2026, day 20 of 30: spent so far, average per day, projection and budget left, a line chart of this month against last month and the budget, and each category compared with its usual amount."></picture>
+          <figcaption><strong>Spending</strong> This month's total, the daily average and a projection against a budget, followed by the categories behind them.</figcaption>
+        </figure>
+        <figure>
+          <picture><source srcset="assets/insights-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/insights-light.webp" width="1280" height="900" loading="lazy" alt="Insights page: net worth with and without investments, investments by type, balances for a bank account, cash and a credit card, and a line chart of net worth by month."></picture>
+          <figcaption><strong>Insights</strong> Net worth with and without investments, account balances and card dues, with income and savings rate further down the page. Investments show what was put in, not today's market value.</figcaption>
+        </figure>
+        <figure>
+          <picture><source srcset="assets/transactions-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/transactions-light.webp" width="1280" height="900" loading="lazy" alt="Transactions page: a table of entries with date, description, category, account, type, person and amount, below filters for each of them."></picture>
+          <figcaption><strong>Transactions</strong> Every row, sortable and searchable. Selecting a category, account or person filters the list by it, and the result can be exported as CSV.</figcaption>
+        </figure>
+        <figure class="phone">
+          <picture><source srcset="assets/friends-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/friends-light.webp" width="780" height="1400" loading="lazy" alt="Friends page at phone width: totals owed to you and by you, then a balance each for two invented friends, Alex and Sam."></picture>
+          <figcaption><strong>Friends, on a phone</strong> What each friend owes you, or you owe them, worked out from shared costs and repayments.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="flow">
+        <li class="panel"><strong>1. Write</strong> The iPhone Shortcut or the dashboard's form sends one entry with the write key.</li>
+        <li class="panel"><strong>2. Check and store</strong> An Apps Script in your Google account validates it and adds a row to your sheet.</li>
+        <li class="panel"><strong>3. Read</strong> The dashboard asks the same script for the rows with the read key and does the sums in your browser.</li>
+      </ol>
+      <p>The two keys have separate powers. The write key can add rows and read the dropdown lists, but not your records. The read key can read but not write. Text from an entry is always stored as plain text, so a description that looks like a formula never runs as one in the sheet.</p>
+      <p>Dates travel as plain calendar days, so an entry for 1 December stays on 1 December in any time zone. A repeated entry ID is saved once, which makes retrying after a lost connection safe.</p>
+      <h3>Stack</h3>
+      <p>React 19 and Recharts, Google Apps Script, Google Sheets, an Apple Shortcut, and nginx in Docker for self-hosting. The tests run the Apps Script file against an in-memory sheet, so the API is checked without a Google account.</p>
+    </section>
+
+    <section aria-labelledby="limits">
+      <h2 id="limits">Limits</h2>
+      <ul>
+        <li>Entries are typed by hand or through the Shortcut. There is no bank connection.</li>
+        <li>Amounts are shown in Indian rupees only.</li>
+        <li>The key is stored in the connected browser, scrambled but not encrypted, so it should not be used on a shared computer.</li>
+        <li>Requests count against the Google account's Apps Script quota.</li>
+        <li>The Shortcut needs an iPhone; everything else works in a browser.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>pai² is a personal project. All data on this page is invented.</p>
+  </footer>
+</body>
+</html>

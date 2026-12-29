@@ -130,16 +130,34 @@ function headerIndex_(headers) {
   return idx;
 }
 
+// Written before any text: Google Sheets turns "=..." into a formula and "007" into a number, unless a leading
+// apostrophe marks the cell as plain text. The apostrophe is not shown and is not part of the value read back.
+function asText_(v) {
+  return typeof v === 'string' && v ? `'${v}` : v;
+}
+
+// A sheet keeps dates in its own time zone, which can differ from the script's. Days are therefore handled as
+// "YYYY-MM-DD" and only become a Date, or come from one, in the spreadsheet's zone (`tz`).
+const DAY_FORMAT = 'yyyy-MM-dd';
+function dayToDate_(day, tz) {
+  return Utilities.parseDate(day, tz, DAY_FORMAT);
+}
+function dateToDay_(date, tz) {
+  return Utilities.formatDate(date, tz, DAY_FORMAT);
+}
+
 function sheetToObjects_(sheet) {
   const [headers, ...rows] = sheet.getDataRange().getValues();
   const idx = headerIndex_(headers);
+  const tz = sheet.getParent().getSpreadsheetTimeZone();
   return rows
     .filter(r => r.some(c => c !== '' && c !== null))
     .map(row => {
       const obj = {};
       Object.keys(idx).forEach(h => {
         const val = row[idx[h]];
-        obj[h] = val instanceof Date ? val.toISOString() : (val ?? '');
+        if (!(val instanceof Date)) obj[h] = val ?? '';
+        else obj[h] = h === COLUMNS.date ? dateToDay_(val, tz) : val.toISOString();
       });
       return obj;
     });
@@ -219,20 +237,14 @@ function str_(v) {
   return v === undefined || v === null ? '' : String(v).trim();
 }
 
-// "YYYY-MM-DD" is read as a calendar day in the script's time zone (new Date() would read it as UTC midnight)
-function parseDate_(value) {
+// Returns the calendar day as "YYYY-MM-DD", '' when empty (today, filled in when the row is written) or null when invalid
+function parseDay_(value) {
   const s = str_(value);
-  if (!s) {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  }
+  if (!s) return '';
   const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (m) {
-    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-    return d.getMonth() === Number(m[2]) - 1 ? d : null; // rejects 2026-02-31
-  }
-  const d = new Date(s);
-  return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(s);
+  if (isNaN(d.getTime()) || (m && d.getMonth() !== Number(m[2]) - 1)) return null; // the second part rejects 2026-02-31
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function readParams_(e) {
@@ -263,8 +275,8 @@ function validateEntry_(p, lists) {
   const amount = parseFloat(str_(p.amount).replace(/,/g, ''));
   if (!isFinite(amount) || amount <= 0) return { error: 'Invalid amount: must be a positive number' };
 
-  const date = parseDate_(p.date);
-  if (!date) return { error: `Invalid date "${str_(p.date)}". Use YYYY-MM-DD` };
+  const date = parseDay_(p.date);
+  if (date === null) return { error: `Invalid date "${str_(p.date)}". Use YYYY-MM-DD` };
 
   const categoryList = CATEGORY_LIST[type];
   const category = categoryList ? str_(p.category) : ''; // Transfer and Settled have no category
@@ -376,15 +388,17 @@ function ensureKeys_(rotate) {
   return { read, write };
 }
 
-function dateFromTemplate_(v) {
-  const m = typeof v === 'string' && v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : v;
+// Template dates become real dates and formulas stay formulas; the rest is text or numbers
+function templateCell_(v, tz) {
+  if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return dayToDate_(v, tz);
+  return typeof v === 'string' && v.startsWith('=') ? v : asText_(v);
 }
 
 // Creates a tab from TEMPLATES if it does not exist. Returns true when created.
 function ensureTab_(ss, name) {
   if (ss.getSheetByName(name)) return false;
-  const rows = TEMPLATES[name].map(r => r.map(dateFromTemplate_));
+  const tz = ss.getSpreadsheetTimeZone();
+  const rows = TEMPLATES[name].map(r => r.map(v => templateCell_(v, tz)));
   const sheet = ss.insertSheet(name);
   sheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
   sheet.getRange(1, 1, 1, rows[0].length).setFontWeight('bold');
@@ -442,7 +456,7 @@ function writeSetupTab_(ss, url) {
     ['New keys', 'pai² → New keys. The old ones stop working at once: reconnect the dashboard, and paste the new Shortcut link when the Shortcut asks.'],
   ];
   sheet.clear();
-  sheet.getRange(1, 1, rows.length, 2).setValues(rows);
+  sheet.getRange(1, 1, rows.length, 2).setValues(rows.map(r => r.map(asText_)));
   sheet.getRange('A1').setFontSize(14).setFontWeight('bold');
   sheet.getRange('A2').setFontColor('#4b5563');
   sheet.getRange(`A4:A${rows.length}`).setFontWeight('bold');
@@ -608,10 +622,16 @@ function doPost(e) {
     }
 
     const values = new Array(width).fill('');
-    const toWrite = Object.assign({}, entry, { enteredAt: new Date() });
-    Object.keys(COLUMNS).forEach(k => { values[idx[COLUMNS[k]]] = toWrite[k]; });
+    const now = new Date();
+    const tz = ss.getSpreadsheetTimeZone();
+    const date = dayToDate_(entry.date || dateToDay_(now, tz), tz);
+    const toWrite = Object.assign({}, entry, { date, enteredAt: now });
+    Object.keys(COLUMNS).forEach(k => { values[idx[COLUMNS[k]]] = asText_(toWrite[k]); });
 
     const newRow = lastRow + 1;
+    // In a column formatted as "Plain text" the apostrophe of asText_ could stay visible and become part of the value
+    Object.keys(COLUMNS).filter(k => typeof toWrite[k] === 'string')
+      .forEach(k => sheet.getRange(newRow, idx[COLUMNS[k]] + 1).setNumberFormat('General'));
     sheet.getRange(newRow, 1, 1, width).setValues([values]);
     if (lastRow > 1) {
       // Keep the dropdowns and number/date formats of the row above
